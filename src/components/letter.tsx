@@ -1,5 +1,5 @@
 import { DemoNote } from "@/components/demo-note";
-import { formatAmount, formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
+import { formatAmount, formatDate, formatDecimal, formatTaka, toBanglaDigits } from "@/lib/format";
 import type { LetterTotal, LetterView } from "@/lib/groups";
 
 type Props = { letter: LetterView; total: LetterTotal; date: string };
@@ -104,7 +104,7 @@ export function Letter({ letter, total, date }: Props) {
                       <td>{named.name}</td>
                       <td>{formatDate(named.joinedOn)}</td>
                       <td className="number">{formatAmount(named.basicPaisa)}</td>
-                      <td className="number">{toBanglaDigits(named.unpaidMonths)}</td>
+                      <td className="number">{formatDecimal(named.unpaidMonths)}</td>
                     </>
                   ) : (
                     <td colSpan={4}>নাম প্রকাশ করতে চাননি</td>

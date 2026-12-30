@@ -141,7 +141,7 @@ export default function DocsPage() {
         <h3>Libraries and services</h3>
         <p>
           Next.js, React, Supabase, Tailwind CSS, TypeScript, Vitest, PGlite and ESLint, all open source. The font is
-          Hind Siliguri (SIL Open Font License), served from this site, and the icons are from Tabler Icons (MIT). The database and sign-in run on Supabase.
+          Hind Siliguri, with digits from Anek Bangla (both SIL Open Font License), served from this site, and the icons are from Tabler Icons (MIT). The database and sign-in run on Supabase.
         </p>
       </section>
     </article>

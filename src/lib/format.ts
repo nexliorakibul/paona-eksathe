@@ -4,6 +4,9 @@ export function toBanglaDigits(value: number | string): string {
   return String(value).replace(/\d/g, (digit) => BANGLA_DIGITS[Number(digit)]);
 }
 
+/** "২.৫", with a thin space so the point does not touch the digit and read as ২৫. */
+export const formatDecimal = (value: number): string => toBanglaDigits(value).replace(".", "\u2009.");
+
 /** "৬০,০০০", grouped in lakh and crore. Paisa are rounded to whole taka. */
 export function formatAmount(paisa: number): string {
   return toBanglaDigits(

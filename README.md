@@ -92,4 +92,4 @@ npm run build
 | @electric-sql/pglite | 0.6.4 | Apache-2.0 |
 | eslint | 10.17.0 | MIT |
 
-The font is Hind Siliguri (SIL Open Font License), through `next/font`. The icons are from Tabler Icons (MIT).
+The fonts are Hind Siliguri and, for the digits, Anek Bangla (both SIL Open Font License), through `next/font`. The icons are from Tabler Icons (MIT).

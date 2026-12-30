@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hind_Siliguri } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { SiteNav } from "@/components/site-nav";
 import "./globals.css";
@@ -10,6 +11,16 @@ const hind = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
 });
 
+// Hind Siliguri draws the digit ১ like a comma at some weights, which makes amounts
+// easy to misread. These ten digits come from Anek Bangla (SIL Open Font License).
+const digits = localFont({
+  src: "./fonts/bangla-digits.woff2",
+  variable: "--font-digits",
+  weight: "400 700",
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+09E6-09EF" }],
+});
+
 export const metadata: Metadata = {
   title: { default: "পাওনা একসাথে", template: "%s | পাওনা একসাথে" },
   description: "কারখানা বন্ধ হলে শ্রমিকের পাওনা কত, শ্রম আইনের ধারা ধরে হিসাব করুন।",
@@ -17,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" className={hind.variable}>
+    <html lang="bn" className={`${hind.variable} ${digits.variable}`}>
       <body>
         <a className="skip" href="#main">মূল অংশে যান</a>
         <header className="bar">
