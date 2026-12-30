@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Paona Eksathe (পাওনা একসাথে)
 
-## Getting Started
+When a garment factory in Bangladesh closes, its workers can work out what they are owed under the Labour Act, check each other's entries, and print one demand letter together.
 
-First, run the development server:
+Built for the SEU CS SPARK 2026 Hackathon. **SDG 8, Target 8.8:** protect labour rights.
+
+## What it does
+
+- **Calculator** (`/hisab`): seven questions, no login. Shows unpaid wages, compensation and notice pay with the section of the law beside each, and the deadlines.
+- **Groups** (`/dol`): one person opens a group and shares a link. Co-workers join without a phone number or email.
+- **Confirmation**: an entry counts once two co-workers confirm it.
+- **Demand letter**: a Bangla application for conciliation under section 124A, ready to print on A4.
+- **Admin** (`/admin`): totals by area, and odd entries that can be set aside and put back.
+
+| Role | Can | Cannot |
+|---|---|---|
+| Worker | Enter and delete own details, confirm co-workers | See anyone else's pay |
+| Representative (opened the group) | See each entry's dues, print the letter | Change entries |
+| Admin (union or NGO) | See all groups, set aside odd entries | Confirm for workers |
+
+Demo accounts, the rules behind the sums and the full list of limitations are on the `/docs` page.
+
+## Run it
+
+You need Node.js 24 and a free [Supabase](https://supabase.com) project.
+
+1. In Supabase, open Authentication, Sign In / Providers, and turn on **Allow anonymous sign-ins**.
+2. In the SQL editor, run the files in `supabase/migrations` in name order.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and the **publishable** key. Never use the secret key.
+4. Install and start:
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Demo accounts and data
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Choose a demo password and put it in `.env.local` as `NEXT_PUBLIC_DEMO_PASSWORD`. It is shown publicly, so do not reuse a real one.
+2. In Supabase, open Authentication, Users, and add `sromik@example.com`, `protinidhi@example.com` and `admin@example.com` with that password. Tick **Auto Confirm User**.
+3. Run `supabase/demo-accounts.sql` in the SQL editor to give them their roles.
+4. Run `npm run seed:demo`. It adds two invented factories and their workers.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tests
 
-## Learn More
+```bash
+npm test
+npm run lint
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+`npm test` needs no Supabase project. The database tests run the real migration files in an in-memory Postgres (PGlite) and check who can see what, confirmation, the letter, the admin view, and that SQL and TypeScript give the same dues.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things are
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | What |
+|---|---|
+| `src/lib/dues.ts` | The sums and deadlines |
+| `src/lib/groups.ts` | Every call to Supabase |
+| `src/app` | Pages |
+| `src/components/letter.tsx` | The demand letter |
+| `supabase/migrations` | Tables, access rules and database functions |
+| `supabase/seed-demo.mjs` | Invented demo data |
 
-## Deploy on Vercel
+## Limitations
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Results are estimates, not legal advice. No lawyer has reviewed the rules or the letter yet.
+- The source is an [English translation of the Labour Act](https://bef.org.bd/wp-content/uploads/2026/12/Bangladesh-Labour-Act-2006_English-Project.pdf), not the official gazette.
+- Leave pay, bonus, provident fund and overtime are not included, and gratuity can be higher than shown.
+- One person could open several sessions and confirm a false entry, so the representative should check the list.
+- A worker's access lives in one browser. Clearing its data loses it.
+- Factories in export processing zones have a separate law and are not covered.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Disclosure
+
+**AI.** Claude Code (Anthropic, model Claude Opus 5.6) compared topics, read the law, planned the build, and wrote the code, tests, design, Bangla text and documentation. The Hallmark design skill guided the visual style. The app itself does not use AI.
+
+**Team.** Chose the problem, approved the roles, features and plan, decided what to build at each step, and set up the accounts.
+
+**Libraries.** Exact versions are locked in `package-lock.json`.
+
+| Package | Version | License |
+|---|---|---|
+| next, eslint-config-next | 16.5.3 | MIT |
+| react, react-dom | 19.3.1 | MIT |
+| @supabase/supabase-js | 2.121.0 | MIT |
+| tailwindcss, @tailwindcss/turbopack | 4.3.3 | MIT |
+| typescript | 5.9.3 | Apache-2.0 |
+| vitest | 5.1.2 | MIT |
+| @electric-sql/pglite | 0.6.4 | Apache-2.0 |
+| eslint | 10.17.0 | MIT |
+
+The font is Anek Bangla (SIL Open Font License), through `next/font`.
