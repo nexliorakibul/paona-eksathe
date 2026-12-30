@@ -15,7 +15,11 @@ const session = () => createClient(url, key, { auth: { persistSession: false, au
 
 async function demoUser(email) {
   const client = session();
-  check(await client.auth.signInWithPassword({ email, password }));
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) {
+    console.error(`${email}: ${error.message}. Its password must match NEXT_PUBLIC_DEMO_PASSWORD in .env.local.`);
+    return null;
+  }
   if (!check(await client.rpc("my_account"))?.isDemo) {
     throw new Error(`${email} is not a demo account yet. Run supabase/demo-accounts.sql first.`);
   }
@@ -34,8 +38,13 @@ const WORKERS = [
   ["দুলাল", "2022-02-14", 8400, 14600, 14, true, true],
 ];
 
-const representative = await demoUser("protinidhi@example.com");
-const demoWorker = await demoUser("sromik@example.com");
+const [representative, demoWorker, admin] = [
+  await demoUser("protinidhi@example.com"),
+  await demoUser("sromik@example.com"),
+  await demoUser("admin@example.com"),
+];
+if (!representative || !demoWorker || !admin) process.exit(1);
+console.log("All three demo accounts can sign in.");
 if (check(await representative.rpc("my_groups")).length > 0) {
   console.log("The demo groups are already there. Nothing changed.");
   process.exit();
