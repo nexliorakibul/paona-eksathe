@@ -9,7 +9,6 @@ import { Stat } from "@/components/stat";
 import { calculateDeadlines } from "@/lib/dues";
 import { formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
 import {
-  CONFIRMATIONS_NEEDED,
   confirmMember,
   deleteEntry,
   errorMessage,
@@ -17,6 +16,7 @@ import {
   type GroupView,
   type Member,
 } from "@/lib/groups";
+import { CONFIRMATIONS_NEEDED } from "@/lib/journey";
 
 const REFRESH_MS = 5_000;
 

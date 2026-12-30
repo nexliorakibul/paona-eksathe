@@ -9,6 +9,7 @@ import { StepForm, type Step } from "@/components/step-form";
 import { CHOOSE, readClaim, type FormErrors } from "@/lib/claim-form";
 import { formatDate } from "@/lib/format";
 import { errorMessage, joinGroup, previewGroup, type GroupPreview } from "@/lib/groups";
+import { saveClaim } from "@/lib/saved-claim";
 
 export function JoinForm({ code }: { code: string }) {
   const router = useRouter();
@@ -44,13 +45,17 @@ export function JoinForm({ code }: { code: string }) {
   async function join(data: FormData): Promise<boolean> {
     setBusy(true);
     setProblem("");
+    const forSomeoneElse = alreadyJoined || data.get("other") === "yes";
+    const claim = readClaim(data, closedOn).input;
     try {
       await joinGroup(code, {
         name: String(data.get("name")).trim(),
-        forSomeoneElse: alreadyJoined || data.get("other") === "yes",
         nameInLetter: data.get("letter") === "yes",
-        claim: readClaim(data, closedOn).input,
+        forSomeoneElse,
+        claim,
       });
+      // Most people arrive by link and never open the calculator, so the home page learns their total here.
+      if (!forSomeoneElse) saveClaim(claim);
       router.push(`/dol/${id}`);
       return true;
     } catch (error) {

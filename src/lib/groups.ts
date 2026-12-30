@@ -18,6 +18,13 @@ async function signedInClient(): Promise<SupabaseClient> {
   return client;
 }
 
+/** Whether this browser has used a group before. Unlike a call, it never creates a session. */
+export async function hasSession(): Promise<boolean> {
+  if (!url || !key) return false;
+  client ??= createClient(url, key);
+  return (await client.auth.getSession()).data.session !== null;
+}
+
 async function call<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await (await signedInClient()).rpc(name, args);
   if (error) throw new Error(error.message);
@@ -80,8 +87,6 @@ export type AdminView = {
 };
 /** Null for workers, who have no password account. */
 export type Account = { isAdmin: boolean; isDemo: boolean } | null;
-
-export const CONFIRMATIONS_NEEDED = 2;
 
 export const listGroups = () => call<GroupSummary[]>("my_groups");
 export const viewGroup = (id: string) => call<GroupView>("group_view", { group_id: id });
