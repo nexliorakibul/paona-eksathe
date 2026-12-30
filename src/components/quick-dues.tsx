@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { DuesList } from "@/components/dues-list";
+import { CalculatorIcon } from "@/components/icons";
+import { MoneyCard } from "@/components/money-card";
 import { calculateDues, validate, type DuesInput } from "@/lib/dues";
 import { formatTaka, parseNumber } from "@/lib/format";
 
@@ -28,6 +29,7 @@ function estimate(values: Record<string, string>) {
   return validate(input).length === 0 ? calculateDues(input) : null;
 }
 
+/** Shown until this phone has a calculation of its own. */
 export function QuickDues() {
   const [values, setValues] = useState<Record<string, string>>({
     basic: "৮,০০০", gross: "১৪,০০০", years: "৩", unpaid: "২",
@@ -35,44 +37,39 @@ export function QuickDues() {
   const dues = estimate(values);
 
   return (
-    <div className="quick">
-      <div>
-        <h2>দ্রুত হিসাব</h2>
-        <p className="soft">নিচের সংখ্যাগুলো উদাহরণ। মুছে নিজেরটা লিখুন।</p>
-      </div>
-      <div className="quick-fields">
-        {FIELDS.map(({ name, label, unit }) => (
-          <div key={name}>
-            <label htmlFor={`quick-${name}`}>{label}</label>
-            <div className="unit-input">
-              <input
-                id={`quick-${name}`}
-                inputMode="decimal"
-                autoComplete="off"
-                value={values[name]}
-                onChange={(event) => setValues({ ...values, [name]: event.target.value })}
-              />
-              <span>{unit}</span>
+    <>
+      <MoneyCard
+        label="দ্রুত হিসাব, কমপক্ষে পাওনা"
+        amount={dues ? formatTaka(dues.retrenchment.totalPaisa) : "সংখ্যা দেখে নিন"}
+        note={
+          dues?.termination
+            ? `ধারা ২০ ধরে। ধারা ২৬ খাটলে ${formatTaka(dues.termination.totalPaisa)}`
+            : "মূল বেতন মোট বেতনের চেয়ে বেশি হবে না।"
+        }
+      >
+        <Link className="button light" href="/hisab"><CalculatorIcon /> নিজের পুরো হিসাব</Link>
+      </MoneyCard>
+      <section className="card">
+        <h2>সংখ্যা বদলে দেখুন</h2>
+        <p className="soft">এগুলো উদাহরণ। মুছে নিজেরটা লিখুন।</p>
+        <div className="quick-fields">
+          {FIELDS.map(({ name, label, unit }) => (
+            <div key={name}>
+              <label htmlFor={`quick-${name}`}>{label}</label>
+              <div className="unit-input">
+                <input
+                  id={`quick-${name}`}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={values[name]}
+                  onChange={(event) => setValues({ ...values, [name]: event.target.value })}
+                />
+                <span>{unit}</span>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-      <div aria-live="polite">
-        {dues ? (
-          <>
-            <DuesList dues={dues.retrenchment} years={dues.completedYears} section="ধারা ২০" notice="১ মাস" />
-            <p className="quick-total">
-              <span>কমপক্ষে পাওনা</span> <strong>{formatTaka(dues.retrenchment.totalPaisa)}</strong>
-            </p>
-            {dues.termination && (
-              <p className="soft">স্থায়ী শ্রমিকের বেলায় ধারা ২৬ খাটলে {formatTaka(dues.termination.totalPaisa)}</p>
-            )}
-          </>
-        ) : (
-          <p className="quick-empty">চারটি ঘরেই সংখ্যা লিখুন। মূল বেতন মোট বেতনের চেয়ে বেশি হবে না।</p>
-        )}
-      </div>
-      <Link className="button primary" href="/hisab">তারিখ দিয়ে পুরো হিসাব</Link>
-    </div>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

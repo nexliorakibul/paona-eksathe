@@ -29,6 +29,10 @@ export function formatDate(iso: string): string {
 export const today = (): string =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
+/** Whole days from today to a date. Negative once it has passed. */
+export const daysUntil = (iso: string, from = today()): number =>
+  Math.round((Date.parse(iso) - Date.parse(from)) / 86_400_000);
+
 /** Reads a number typed with Bangla or English digits, with or without commas. */
 export function parseNumber(text: string): number {
   const plain = text

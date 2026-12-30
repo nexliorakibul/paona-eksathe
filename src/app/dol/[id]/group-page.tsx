@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DemoNote } from "@/components/demo-note";
+import { LetterIcon, LinkIcon, PlusIcon } from "@/components/icons";
+import { MoneyCard } from "@/components/money-card";
 import { Stat } from "@/components/stat";
 import { calculateDeadlines } from "@/lib/dues";
 import { formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
@@ -75,52 +77,39 @@ export function GroupPage({ id }: { id: string }) {
   const waiting = group.members.filter(
     (member) => !member.excluded && member.confirmations < CONFIRMATIONS_NEEDED,
   ).length;
+  const total = group.verifiedCount > 0 ? group.verifiedTotal : null;
+  const totalLabel = `যাচাই করা ${toBanglaDigits(group.verifiedCount)} জনের পাওনা`;
+  const totalAmount = total ? formatTaka(total.section20) : "এখনো ওঠেনি";
+  const totalNote = total
+    ? `কমপক্ষে, ধারা ২০ ধরে। ধারা ২৬ খাটলে ${formatTaka(total.section26)}`
+    : group.verifiedCount === 0
+      ? "সহকর্মীরা নিশ্চিত করলে এখানে মোট টাকা উঠবে।"
+      : "অন্তত ৫ জন যাচাই হলে দেখা যাবে, যাতে একজনের বেতন বোঝা না যায়।";
   const { complaintBy } = calculateDeadlines(group.closedOn, 0);
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          {group.isDemo && <DemoNote />}
-          <h1>{group.factoryName}</h1>
-          <p className="lead">{group.area}। বন্ধ হয়েছে {formatDate(group.closedOn)}।</p>
-        </div>
-        <div className="actions">
-          <button className="button primary" type="button" onClick={() => copyLink(group.joinCode)}>
-            লিংক কপি
-          </button>
-          {group.canSeeLetter && group.verifiedCount > 0 && (
-            <Link className="button" href={`/dol/${group.id}/dabipotro`}>দাবিপত্র দেখুন</Link>
-          )}
-          <Link className="button" href={`/jog/${group.joinCode}`}>
-            {group.canConfirm ? "অন্য কারও তথ্য লিখুন" : "নিজের তথ্য দিন"}
-          </Link>
-        </div>
+      <div className="intro">
+        {group.isDemo && <DemoNote />}
+        <h1>{group.factoryName}</h1>
+        <p className="lead">{group.area}। বন্ধ হয়েছে {formatDate(group.closedOn)}।</p>
       </div>
-      <p role="status">{copied}</p>
       {problem && <p className="error" role="alert">{problem}</p>}
 
-      <dl className="stats">
-        {group.verifiedTotal && group.verifiedCount > 0 ? (
-          <>
-            <Stat
-              label={`যাচাই করা ${toBanglaDigits(group.verifiedCount)} জনের পাওনা`}
-              value={formatTaka(group.verifiedTotal.section20)}
-              note="কমপক্ষে, ধারা ২০ ধরে"
-            />
-            <Stat label="ধারা ২৬ খাটলে" value={formatTaka(group.verifiedTotal.section26)} note="আগেরটির বদলে, যোগ করে নয়" />
-          </>
-        ) : (
-          <Stat
-            label="মোট পাওনা"
-            value="এখনো ওঠেনি"
-            note={
-              group.verifiedCount === 0
-                ? "সহকর্মীরা নিশ্চিত করলে এখানে মোট টাকা উঠবে।"
-                : "অন্তত ৫ জন যাচাই হলে দেখা যাবে, যাতে একজনের বেতন বোঝা না যায়।"
-            }
-          />
+      <MoneyCard label={totalLabel} amount={totalAmount} note={totalNote}>
+        <button className="button light" type="button" onClick={() => copyLink(group.joinCode)}>
+          <LinkIcon /> লিংক কপি
+        </button>
+        {group.canSeeLetter && group.verifiedCount > 0 && (
+          <Link className="button clear" href={`/dol/${group.id}/dabipotro`}><LetterIcon /> দাবিপত্র</Link>
         )}
+        <Link className="button clear" href={`/jog/${group.joinCode}`}>
+          <PlusIcon /> {group.canConfirm ? "অন্যের তথ্য" : "নিজের তথ্য"}
+        </Link>
+      </MoneyCard>
+      <p role="status">{copied}</p>
+
+      <dl className="stats">
         <Stat
           label="যাচাই হয়েছে"
           value={`${toBanglaDigits(group.memberCount)} জনের মধ্যে ${toBanglaDigits(group.verifiedCount)}`}

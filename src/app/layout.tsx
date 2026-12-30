@@ -21,28 +21,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip" href="#main">মূল অংশে যান</a>
         <header className="bar">
-          <div className="wrap">
-            <Link className="brand" href="/">পাওনা একসাথে</Link>
-            <SiteNav />
-          </div>
+          <Link className="brand" href="/"><span aria-hidden="true">৳</span> পাওনা একসাথে</Link>
+          <SiteNav />
         </header>
-        <main id="main" className="wrap">{children}</main>
-        <footer className="foot">
-          <div className="wrap">
-            <p><strong>পাওনা একসাথে</strong></p>
+        <div className="content">
+          <main id="main" className="wrap">{children}</main>
+          <footer className="foot wrap">
             <p>এটি আনুমানিক হিসাব, আইনি পরামর্শ নয়। দাবি জানানোর আগে শ্রমিক সংগঠন বা আইনজীবীকে দেখিয়ে নিন।</p>
-            <p>
-              সূত্র:{" "}
-              <a href="https://bef.org.bd/wp-content/uploads/2026/12/Bangladesh-Labour-Act-2006_English-Project.pdf">
-                বাংলাদেশ শ্রম আইন ২০০৬, ইংরেজি অনুবাদ (PDF)
-              </a>
-            </p>
             <p className="links">
+              <a href="https://bef.org.bd/wp-content/uploads/2026/12/Bangladesh-Labour-Act-2006_English-Project.pdf">
+                সূত্র: শ্রম আইন ২০০৬, ইংরেজি অনুবাদ (PDF)
+              </a>
               <Link href="/docs">Docs (English)</Link>
               <Link href="/login">অ্যাডমিন ও ডেমো প্রবেশ</Link>
             </p>
-          </div>
-        </footer>
+          </footer>
+        </div>
       </body>
     </html>
   );

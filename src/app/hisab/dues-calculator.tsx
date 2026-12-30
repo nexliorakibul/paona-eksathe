@@ -5,11 +5,13 @@ import { useRef, useState, type RefObject } from "react";
 import { joinedStep, wageSteps } from "@/components/claim-steps";
 import { DuesList } from "@/components/dues-list";
 import { TextField, YesNoField } from "@/components/fields";
-import { ChevronIcon } from "@/components/icons";
+import { ChevronIcon, PeopleIcon } from "@/components/icons";
+import { MoneyCard } from "@/components/money-card";
 import { StepForm, type Step } from "@/components/step-form";
 import { CHOOSE, readClaim, type FormErrors } from "@/lib/claim-form";
 import { calculateDeadlines, calculateDues, type Deadlines, type Dues } from "@/lib/dues";
 import { formatDate, formatTaka } from "@/lib/format";
+import { saveClaim } from "@/lib/saved-claim";
 
 type Outcome = { kind: "epz" } | { kind: "dues"; dues: Dues; deadlines: Deadlines };
 
@@ -55,6 +57,7 @@ export function DuesCalculator() {
 
   function finish(data: FormData) {
     const { input } = readClaim(data);
+    saveClaim(input);
     showOutcome({
       kind: "dues",
       dues: calculateDues(input),
@@ -104,11 +107,15 @@ function Result({ dues, deadlines, headingRef, onEdit }: ResultProps) {
   return (
     <div className="split">
       <div>
-        <div className="sum">
-          <h2 ref={headingRef} tabIndex={-1}>আপনার আনুমানিক পাওনা, কমপক্ষে</h2>
-          <p className="amount">{formatTaka(dues.retrenchment.totalPaisa)}</p>
-          <p>কাজ না থাকায় ছাঁটাই ধরলে, ধারা ২০</p>
-        </div>
+        <MoneyCard
+          headingRef={headingRef}
+          label="আপনার আনুমানিক পাওনা, কমপক্ষে"
+          amount={formatTaka(dues.retrenchment.totalPaisa)}
+          note="কাজ না থাকায় ছাঁটাই ধরলে, ধারা ২০"
+        >
+          <Link className="button light" href="/dol"><PeopleIcon /> সহকর্মীদের সঙ্গে দাবি</Link>
+          <button className="button clear" type="button" onClick={onEdit}>উত্তর বদলান</button>
+        </MoneyCard>
       <div className="stack">
         <DuesList dues={dues.retrenchment} years={dues.completedYears} section="ধারা ২০" notice="১ মাস" />
         {dues.termination ? (
@@ -155,10 +162,6 @@ function Result({ dues, deadlines, headingRef, onEdit }: ResultProps) {
         </dl>
         <p>বিনা খরচে শ্রমিক হেল্পলাইন: <a href="tel:16357">১৬৩৫৭</a></p>
       </section>
-      <div className="stack">
-        <Link className="button primary" href="/dol">সহকর্মীদের সঙ্গে দাবি করি</Link>
-        <button className="button" type="button" onClick={onEdit}>উত্তর বদলান</button>
-      </div>
       </aside>
     </div>
   );

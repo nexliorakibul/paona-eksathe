@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ChevronIcon } from "@/components/icons";
-import { QuickDues } from "@/components/quick-dues";
+import { CalculatorIcon, CalendarIcon, ChevronIcon, PeopleIcon, PhoneIcon } from "@/components/icons";
+import { MyDeadlines, MyDues } from "@/components/my-dues";
 
 const STEPS = [
   { title: "নিজের হিসাব দেখুন", text: "যোগ দেওয়ার তারিখ, বেতন আর কত মাস বাকি, এসব লিখলেই পাওনা দেখা যাবে।" },
@@ -26,53 +26,46 @@ const QUESTIONS = [
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <div>
-          <h1>কারখানা বন্ধ হলে আপনার কত পাওনা, আইন ধরে হিসাব করুন</h1>
-          <p className="lead">
-            লগইন, নাম বা ফোন নম্বর লাগে না। হিসাব মিলে গেলে সহকর্মীদের নিয়ে একটাই দাবিপত্র বানাতে পারবেন।
-          </p>
-          <p><Link href="/dol">সবাই মিলে দাবি করি</Link></p>
+      <div className="intro">
+        <h1>কারখানা বন্ধ হলে আপনার কত পাওনা</h1>
+        <p className="lead">শ্রম আইন ধরে হিসাব করুন। লগইন, নাম বা ফোন নম্বর লাগে না।</p>
+      </div>
+      <div className="split">
+        <div className="column">
+          <MyDues />
+          <nav className="tiles" aria-label="দ্রুত কাজ">
+            <Link href="/hisab"><span className="badge"><CalculatorIcon /></span> হিসাব</Link>
+            <Link href="/dol"><span className="badge"><PeopleIcon /></span> দল খুলি</Link>
+            <a href="#somoy"><span className="badge"><CalendarIcon /></span> সময়সীমা</a>
+            <a href="tel:16357"><span className="badge"><PhoneIcon /></span> হেল্পলাইন</a>
+          </nav>
+          <MyDeadlines />
         </div>
-        <QuickDues />
-      </section>
-
-      <section className="band">
-        <h2>তিন ধাপে দাবি</h2>
-        <ol className="ruled">
-          {STEPS.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
-        </ol>
-      </section>
-
-      <section className="band">
-        <h2>কারখানা বন্ধের পর সময়সীমা</h2>
-        <dl className="ruled pairs">
-          <div>
-            <dt>মালিককে লিখিত অভিযোগ <span className="soft">রেজিস্ট্রি ডাকে, ধারা ৩৩</span></dt>
-            <dd>৩০ দিন</dd>
-          </div>
-          <div>
-            <dt>মালিক সব পাওনা দেবেন <span className="soft">ধারা ৩০</span></dt>
-            <dd>৩০ কর্মদিবস</dd>
-          </div>
-          <div>
-            <dt>শ্রম আদালতে যাওয়া <span className="soft">বাকি বেতনের জন্য, ধারা ১৩২</span></dt>
-            <dd>১২ মাস</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="band">
-        <h2>যা জানতে চান</h2>
-        <div className="ruled">
-          {QUESTIONS.map(({ ask, answer }) => (
-            <details key={ask}>
-              <summary>{ask}<ChevronIcon /></summary>
-              <p>{answer}</p>
-            </details>
-          ))}
+        <div className="column">
+          <section className="card">
+            <h2>তিন ধাপে দাবি</h2>
+            <ol className="entries">
+              {STEPS.map(({ title, text }, index) => (
+                <li key={title}>
+                  <span className="badge" aria-hidden="true">{["১", "২", "৩"][index]}</span>
+                  <span className="main">{title} <span className="soft">{text}</span></span>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section className="card">
+            <h2>যা জানতে চান</h2>
+            <div className="ruled">
+              {QUESTIONS.map(({ ask, answer }) => (
+                <details key={ask}>
+                  <summary>{ask}<ChevronIcon /></summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
     </>
   );
 }

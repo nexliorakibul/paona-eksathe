@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DemoNote } from "@/components/demo-note";
+import { MoneyCard } from "@/components/money-card";
 import { SignOutBar } from "@/components/sign-out-bar";
 import { Stat } from "@/components/stat";
 import { formatAmount, formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
@@ -57,9 +58,13 @@ export function AdminPage() {
       </div>
       {problem && <p className="error" role="alert">{problem}</p>}
 
+      <MoneyCard
+        label="সব দলের যাচাই করা পাওনা"
+        amount={formatTaka(totals.section20)}
+        note={`কমপক্ষে, ধারা ২০ ধরে। ধারা ২৬ খাটলে ${formatTaka(totals.section26)}`}
+      />
+
       <dl className="stats">
-        <Stat label="যাচাই করা মোট পাওনা" value={formatTaka(totals.section20)} note="কমপক্ষে, ধারা ২০ ধরে" />
-        <Stat label="ধারা ২৬ খাটলে" value={formatTaka(totals.section26)} note="আগেরটির বদলে, যোগ করে নয়" />
         <Stat label="দল" value={`${toBanglaDigits(totals.groups)}টি`} />
         <Stat
           label="শ্রমিক"

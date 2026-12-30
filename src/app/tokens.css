@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
-  --page: #ffffff;
+  --page: #f2f5f3;
   --tint: #f6f8f7;
   --surface: #ffffff;
   --ink: #14201b;
@@ -10,10 +10,12 @@
   --field-line: #7d8a84;
   --accent: #08694a;
   --accent-dark: #065239;
-  --accent-soft: #eaf4ef;
+  --accent-soft: #e3f1ea;
+  --on-accent: #dcefe6;
   --wait: #7a4f00;
   --wait-soft: #fbf0d9;
   --error: #b3261e;
-  --radius: 8px;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(16 40 30 / 0.06), 0 2px 10px rgb(16 40 30 / 0.05);
   --font: var(--font-hind), "Noto Sans Bengali", sans-serif;
 }

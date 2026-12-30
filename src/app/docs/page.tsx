@@ -86,6 +86,7 @@ export default function DocsPage() {
         <h2>Privacy and false entries</h2>
         <ul>
           <li>No national ID, phone number or bank detail is asked for. A nickname is enough.</li>
+          <li>The calculator sends nothing. The last result stays in that browser so the home page can show it, with a button to delete it.</li>
           <li>The browser cannot read any table directly. Database functions check who is asking and return only what that person may see.</li>
           <li>An entry counts once two co-workers confirm it. Nobody can confirm an entry they wrote.</li>
           <li>Workers see the group total only after five confirmed entries, so it does not reveal one person&apos;s pay.</li>
