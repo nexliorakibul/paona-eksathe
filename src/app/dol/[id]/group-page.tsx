@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { DemoNote } from "@/components/demo-note";
 import { calculateDeadlines } from "@/lib/dues";
 import { formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
 import {
@@ -70,12 +71,15 @@ export function GroupPage({ id }: { id: string }) {
     }
   }
 
-  const waiting = group.memberCount - group.verifiedCount;
+  const waiting = group.members.filter(
+    (member) => !member.excluded && member.confirmations < CONFIRMATIONS_NEEDED,
+  ).length;
   const { complaintBy } = calculateDeadlines(group.closedOn, 0);
 
   return (
     <>
       <div className="intro">
+        {group.isDemo && <DemoNote />}
         <h1>{group.factoryName}</h1>
         <p className="lead">{group.area}। বন্ধ হয়েছে {formatDate(group.closedOn)}।</p>
       </div>
@@ -112,7 +116,7 @@ export function GroupPage({ id }: { id: string }) {
         <p>মালিককে লিখিত অভিযোগ পাঠান {formatDate(complaintBy)}-এর মধ্যে, রেজিস্ট্রি ডাকে। <span className="soft">ধারা ৩৩</span></p>
       </section>
 
-      {group.isRepresentative && (
+      {group.canSeeLetter && (
         <section className="stack">
           <h2>দাবিপত্র</h2>
           {group.verifiedCount > 0 ? (
@@ -172,6 +176,7 @@ function MemberRow({ member, canConfirm, onConfirm, onDelete }: {
             ? "যাচাই করা"
             : `${toBanglaDigits(CONFIRMATIONS_NEEDED)} জনের মধ্যে ${toBanglaDigits(member.confirmations)} জন নিশ্চিত করেছেন`}
         </p>
+        {member.excluded && <p className="error">অ্যাডমিন এই তথ্য মোট হিসাব ও দাবিপত্র থেকে বাদ রেখেছেন।</p>}
         {member.dues && <p>কমপক্ষে {formatTaka(member.dues.section20)}</p>}
       </div>
       {member.isMine ? (

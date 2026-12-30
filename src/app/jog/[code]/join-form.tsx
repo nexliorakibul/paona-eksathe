@@ -53,9 +53,12 @@ export function JoinForm({ code }: { code: string }) {
         nameInLetter: data.get("letter") === "yes",
         claim: input,
       });
+      // Next.js keeps this page alive in the background, so clear it for the next visit.
+      form.reset();
       router.push(`/dol/${id}`);
     } catch (error) {
       setProblem(errorMessage(error));
+    } finally {
       setBusy(false);
     }
   }

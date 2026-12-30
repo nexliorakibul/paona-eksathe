@@ -1,3 +1,4 @@
+import { DemoNote } from "@/components/demo-note";
 import { formatAmount, formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
 import type { LetterTotal, LetterView } from "@/lib/groups";
 
@@ -15,6 +16,7 @@ export function Letter({ letter, total, date }: Props) {
 
   return (
     <article className="letter" aria-label="দাবিপত্র">
+      {letter.isDemo && <DemoNote />}
       <p>তারিখ: {formatDate(date)}</p>
       <address>
         বরাবর

@@ -45,6 +45,8 @@ a:hover { color: var(--color-ink); }
 .bar nav a:hover { text-decoration: underline; }
 .foot { margin-top: var(--space-2xl); padding-block: var(--space-lg) 2rem; border-top: 1px solid var(--color-rule); font-size: 1rem; }
 .foot p { max-width: 46rem; }
+.links { display: flex; flex-wrap: wrap; gap: 0 var(--space-lg); }
+.links a, .bar-note button { display: inline-flex; align-items: center; min-height: 44px; }
 .foot p + p { margin-top: var(--space-xs); }
 
 .button {
@@ -125,6 +127,20 @@ a:hover { color: var(--color-ink); }
 .result { display: grid; gap: 1.25rem; scroll-margin-top: 1rem; }
 .result > p { max-width: 46rem; }
 .result h2 { scroll-margin-top: 1rem; }
+
+.demo-note { justify-self: start; width: fit-content; margin-bottom: var(--space-xs); padding: var(--space-2xs) var(--space-sm); border: 1px dashed var(--color-ink); font-size: 1rem; font-weight: 500; }
+.bar-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-md); }
+.plain { width: 100%; border-collapse: collapse; }
+.plain th, .plain td { padding: var(--space-xs) var(--space-md) var(--space-xs) 0; border-bottom: 1px solid var(--color-rule); text-align: start; vertical-align: top; }
+.plain .number { text-align: end; }
+.docs { max-width: 46rem; }
+.docs section { display: grid; gap: var(--space-sm); margin-top: var(--space-xl); }
+.docs section > * { min-width: 0; }
+.docs h3 { margin-top: var(--space-xs); }
+.docs ul, .docs ol { display: grid; gap: var(--space-2xs); margin: 0; padding-inline-start: 1.5rem; }
+.docs ul { list-style: disc; }
+.docs ol { list-style: decimal; }
+.docs pre { overflow-x: auto; padding: var(--space-md); background: var(--color-paper-2); font-size: 1rem; }
 
 .steps { display: grid; gap: var(--space-xs); max-width: 46rem; margin: 0; padding-inline-start: 1.5rem; list-style: bengali; }
 

@@ -34,11 +34,14 @@ export type Member = {
   confirmations: number;
   confirmedByMe: boolean;
   isMine: boolean;
+  /** An admin has left this entry out of the total and the letter. */
+  excluded: boolean;
   dues: Totals | null;
 };
 export type GroupView = GroupSummary & {
   joinCode: string;
-  isRepresentative: boolean;
+  isDemo: boolean;
+  canSeeLetter: boolean;
   canConfirm: boolean;
   memberCount: number;
   verifiedCount: number;
@@ -54,16 +57,39 @@ export type LetterWorker = Totals & {
   named: { name: string; joinedOn: string; basicPaisa: number; unpaidMonths: number } | null;
 };
 export type LetterView = GroupSummary & {
+  isDemo: boolean;
   verified: LetterTotal | null;
   waiting: LetterTotal | null;
   workers: LetterWorker[];
 };
+
+export type FlagReason = "long_unpaid" | "high_wage" | "duplicate" | "many_by_one";
+export type AdminView = {
+  totals: Totals & { groups: number; members: number; verified: number };
+  areas: { area: string; groups: number; verified: number; section20: number }[];
+  groups: (GroupSummary & { isDemo: boolean; members: number; verified: number; section20: number })[];
+  flagged: {
+    id: string;
+    groupId: string;
+    factoryName: string;
+    name: string;
+    reasons: FlagReason[];
+    excluded: boolean;
+    section20: number;
+  }[];
+};
+/** Null for workers, who have no password account. */
+export type Account = { isAdmin: boolean; isDemo: boolean } | null;
 
 export const CONFIRMATIONS_NEEDED = 2;
 
 export const listGroups = () => call<GroupSummary[]>("my_groups");
 export const viewGroup = (id: string) => call<GroupView>("group_view", { group_id: id });
 export const viewLetter = (id: string) => call<LetterView>("letter_view", { group_id: id });
+export const viewAdmin = () => call<AdminView>("admin_view");
+export const myAccount = () => call<Account>("my_account");
+export const setExcluded = (id: string, excluded: boolean) =>
+  call<null>("set_excluded", { member_id: id, excluded });
 export const previewGroup = (code: string) => call<GroupPreview | null>("preview_group", { code });
 export const confirmMember = (id: string) => call<null>("confirm_member", { member_id: id });
 export const deleteEntry = (id: string) => call<null>("delete_entry", { member_id: id });
@@ -99,11 +125,17 @@ export async function signIn(email: string, password: string): Promise<void> {
   if (error) throw new Error("wrong_password");
 }
 
+/** Ends the session on this device only: several people can share a demo account. */
+export async function signOut(): Promise<void> {
+  await client?.auth.signOut({ scope: "local" });
+}
+
 const MESSAGES: Record<string, string> = {
   not_configured: "দলের অংশটি এখনো চালু হয়নি। হিসাবের পাতা ব্যবহার করতে পারবেন।",
   sign_in_failed: "এখন ঢোকা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
   wrong_password: "ইমেইল বা পাসওয়ার্ড মিলছে না।",
   not_allowed: "এই দল দেখার অনুমতি নেই। দলের লিংক দিয়ে আগে যোগ দিন।",
+  admin_only: "এই পাতা শুধু অ্যাডমিনের জন্য।",
   letter_not_allowed: "দাবিপত্র শুধু দলের প্রতিনিধি দেখতে পারেন।",
   group_not_found: "এই লিংকে কোনো দল পাওয়া যায়নি।",
   already_joined: "এই দলে আপনার নিজের তথ্য আগেই দেওয়া আছে।",

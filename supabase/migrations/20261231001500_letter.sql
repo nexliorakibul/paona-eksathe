@@ -12,7 +12,7 @@ declare
   result jsonb;
 begin
   select * into g from public.groups where id = letter_view.group_id;
-  if g.id is null or not (g.created_by = uid or private.is_admin(uid)) then
+  if g.id is null or not (g.created_by = uid or private.is_admin_of(uid, g)) then
     raise exception 'letter_not_allowed';
   end if;
 
@@ -21,7 +21,7 @@ begin
       (select count(*) from public.confirmations c where c.member_id = m.id) >= 2 as verified
     from public.members m
     cross join lateral private.dues(m, g.closed_on) d
-    where m.group_id = g.id
+    where m.group_id = g.id and not m.excluded
   ), sums as (
     select verified, jsonb_build_object(
       'count', count(*), 'unpaid', sum(unpaid),
@@ -31,6 +31,7 @@ begin
   )
   select jsonb_build_object(
     'id', g.id, 'factoryName', g.factory_name, 'area', g.area, 'closedOn', g.closed_on,
+    'isDemo', g.is_demo,
     'verified', (select total from sums where verified),
     'waiting', (select total from sums where not verified),
     'workers', coalesce((

@@ -5,8 +5,12 @@
 -- which check who is asking. A worker's pay is returned only to the person who
 -- entered it, the group's representative and admins.
 
-create table public.admins (
-  user_id uuid primary key references auth.users (id) on delete cascade
+-- Accounts with a password. Workers are anonymous and have no row here.
+-- The demo passwords are public, so a demo admin sees demo groups only.
+create table public.accounts (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  is_admin boolean not null,
+  is_demo boolean not null
 );
 
 create table public.groups (
@@ -16,6 +20,7 @@ create table public.groups (
   closed_on date not null,
   join_code text not null unique default substr(replace(gen_random_uuid()::text, '-', ''), 1, 10),
   created_by uuid not null references auth.users (id) on delete cascade,
+  is_demo boolean not null,
   created_at timestamptz not null default now()
 );
 create index on public.groups (created_by);
@@ -32,6 +37,8 @@ create table public.members (
   gross_paisa bigint not null check (gross_paisa <= 100000000),
   unpaid_months numeric(4, 2) not null check (unpaid_months between 0 and 60),
   is_permanent boolean not null,
+  -- Set by an admin. The entry stays, but is left out of totals and the letter.
+  excluded boolean not null default false,
   created_at timestamptz not null default now(),
   check (basic_paisa <= gross_paisa)
 );
@@ -46,11 +53,11 @@ create table public.confirmations (
   primary key (member_id, confirmed_by)
 );
 
-alter table public.admins enable row level security;
+alter table public.accounts enable row level security;
 alter table public.groups enable row level security;
 alter table public.members enable row level security;
 alter table public.confirmations enable row level security;
-revoke all on public.admins, public.groups, public.members, public.confirmations from public, anon, authenticated;
+revoke all on public.accounts, public.groups, public.members, public.confirmations from public, anon, authenticated;
 
 create schema private;
 
@@ -61,9 +68,17 @@ begin
   return auth.uid();
 end $$;
 
-create function private.is_admin(uid uuid) returns boolean
+create function private.is_demo(uid uuid) returns boolean
 language sql stable set search_path = '' as $$
-  select exists (select 1 from public.admins where user_id = uid)
+  select exists (select 1 from public.accounts where user_id = uid and is_demo)
+$$;
+
+create function private.is_admin_of(uid uuid, g public.groups) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (
+    select 1 from public.accounts a
+    where a.user_id = uid and a.is_admin and (g.is_demo or not a.is_demo)
+  )
 $$;
 
 create function private.has_own_entry(uid uuid, gid uuid) returns boolean
@@ -93,14 +108,15 @@ create function public.create_group(factory_name text, area text, closed_on date
 language plpgsql security definer set search_path = '' as $$
 declare
   uid uuid := private.require_user();
+  demo boolean := private.is_demo(uid);
   new_id uuid;
 begin
   if closed_on > current_date + 1 then raise exception 'closed_in_future'; end if;
-  if (select count(*) from public.groups g where g.created_by = uid) >= 5 then
+  if (select count(*) from public.groups g where g.created_by = uid) >= (case when demo then 200 else 5 end) then
     raise exception 'too_many_groups';
   end if;
-  insert into public.groups (factory_name, area, closed_on, created_by)
-  values (btrim(create_group.factory_name), btrim(create_group.area), create_group.closed_on, uid)
+  insert into public.groups (factory_name, area, closed_on, created_by, is_demo)
+  values (btrim(create_group.factory_name), btrim(create_group.area), create_group.closed_on, uid, demo)
   returning id into new_id;
   return new_id;
 end $$;
@@ -182,7 +198,7 @@ declare
   result jsonb;
 begin
   select * into g from public.groups where id = group_view.group_id;
-  sees_pay := g.created_by = uid or private.is_admin(uid);
+  sees_pay := g.created_by = uid or private.is_admin_of(uid, g);
   if g.id is null or not (sees_pay or exists (
     select 1 from public.members m where m.group_id = g.id and m.entered_by = uid
   )) then
@@ -198,12 +214,12 @@ begin
     where m.group_id = g.id
   ), verified as (
     select count(*) as n, coalesce(sum(section_20), 0) as s20, coalesce(sum(section_26), 0) as s26
-    from entries where confirmations >= 2
+    from entries where confirmations >= 2 and not excluded
   )
   select jsonb_build_object(
     'id', g.id, 'factoryName', g.factory_name, 'area', g.area, 'closedOn', g.closed_on,
-    'joinCode', g.join_code,
-    'isRepresentative', g.created_by = uid,
+    'joinCode', g.join_code, 'isDemo', g.is_demo,
+    'canSeeLetter', sees_pay,
     'canConfirm', private.has_own_entry(uid, g.id),
     'memberCount', (select count(*) from entries),
     'verifiedCount', v.n,
@@ -214,7 +230,7 @@ begin
       select jsonb_agg(jsonb_build_object(
         'id', e.id, 'name', e.display_name, 'joinedYear', extract(year from e.joined_on)::int,
         'confirmations', e.confirmations, 'confirmedByMe', e.confirmed_by_me,
-        'isMine', e.entered_by = uid,
+        'isMine', e.entered_by = uid, 'excluded', e.excluded,
         'dues', case when sees_pay or e.entered_by = uid
           then jsonb_build_object('section20', e.section_20, 'section26', e.section_26) end
       ) order by e.created_at, e.id) from entries e

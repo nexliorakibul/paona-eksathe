@@ -38,6 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 বাংলাদেশ শ্রম আইন ২০০৬, ইংরেজি অনুবাদ (PDF)
               </a>
             </p>
+            <p className="links">
+              <Link href="/docs">Docs (English)</Link>
+              <Link href="/login">অ্যাডমিন ও ডেমো প্রবেশ</Link>
+            </p>
           </div>
         </footer>
       </body>

@@ -3,35 +3,66 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { TextField } from "@/components/fields";
-import { errorMessage, signIn } from "@/lib/groups";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/demo";
+import { errorMessage, myAccount, signIn } from "@/lib/groups";
 
 export function LoginForm() {
   const router = useRouter();
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+  const demoPassword = DEMO_PASSWORD;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
+  async function enter(email: string, password: string) {
     setBusy(true);
     setProblem("");
     try {
-      await signIn(String(data.get("email")).trim(), String(data.get("password")));
-      router.push("/dol");
+      await signIn(email, password);
+      router.push((await myAccount())?.isAdmin ? "/admin" : "/dol");
     } catch (error) {
       setProblem(errorMessage(error));
+    } finally {
       setBusy(false);
     }
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    void enter(String(data.get("email")).trim(), String(data.get("password")));
+  }
+
   return (
-    <form className="form" onSubmit={handleSubmit}>
-      <TextField name="email" type="email" label="ইমেইল" />
-      <TextField name="password" type="password" label="পাসওয়ার্ড" />
+    <>
       {problem && <p className="error" role="alert">{problem}</p>}
-      <button className="button primary" type="submit" disabled={busy}>
-        {busy ? "ঢোকা হচ্ছে…" : "প্রবেশ করুন"}
-      </button>
-    </form>
+      {demoPassword && (
+        <section className="stack">
+          <h2>ডেমো দেখুন</h2>
+          <p>সব তথ্য বানানো। একটি ভূমিকা বেছে নিন।</p>
+          <div className="actions">
+            {DEMO_ACCOUNTS.map(({ email, label }) => (
+              <button
+                key={email}
+                className="button"
+                type="button"
+                disabled={busy}
+                onClick={() => enter(email, demoPassword)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="stack">
+        <h2>পাসওয়ার্ড দিয়ে প্রবেশ</h2>
+        <form className="form" onSubmit={handleSubmit}>
+          <TextField name="email" type="email" label="ইমেইল" />
+          <TextField name="password" type="password" label="পাসওয়ার্ড" />
+          <button className="button primary" type="submit" disabled={busy}>
+            {busy ? "ঢোকা হচ্ছে…" : "প্রবেশ করুন"}
+          </button>
+        </form>
+      </section>
+    </>
   );
 }

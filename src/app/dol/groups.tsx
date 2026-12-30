@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { TextField, YesNoField } from "@/components/fields";
+import { SignOutBar } from "@/components/sign-out-bar";
 import { CHOOSE, focusFirstError, type FormErrors } from "@/lib/claim-form";
 import { formatDate } from "@/lib/format";
 import { createGroup, errorMessage, listGroups, type GroupSummary } from "@/lib/groups";
@@ -40,15 +41,20 @@ export function Groups() {
     setBusy(true);
     setProblem("");
     try {
-      router.push(`/dol/${await createGroup(group)}`);
+      const id = await createGroup(group);
+      // Next.js keeps this page alive in the background, so clear it for the next visit.
+      form.reset();
+      router.push(`/dol/${id}`);
     } catch (error) {
       setProblem(errorMessage(error));
+    } finally {
       setBusy(false);
     }
   }
 
   return (
     <>
+      <SignOutBar />
       {groups.length > 0 && (
         <section className="stack">
           <h2>আমার দল</h2>

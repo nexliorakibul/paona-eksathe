@@ -20,6 +20,7 @@ const supabaseShim = `
 
 const user = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const [REP, OUTSIDER, ADMIN] = [user(1), user(90), user(99)];
+const [DEMO_REP, DEMO_ADMIN] = [user(2), user(98)];
 const worker = (n: number) => user(10 + n);
 
 let db: PGlite;
@@ -70,9 +71,11 @@ beforeEach(async () => {
   db = new PGlite();
   await db.exec(supabaseShim);
   for (const migration of migrations) await db.exec(migration);
-  const ids = [REP, OUTSIDER, ADMIN, ...Array.from({ length: 8 }, (_, i) => worker(i))];
+  const ids = [REP, OUTSIDER, ADMIN, DEMO_REP, DEMO_ADMIN, ...Array.from({ length: 8 }, (_, i) => worker(i))];
   for (const id of ids) await db.query("insert into auth.users values ($1)", [id]);
-  await db.query("insert into admins values ($1)", [ADMIN]);
+  await db.query("insert into accounts values ($1, true, false), ($2, true, true), ($3, false, true)", [
+    ADMIN, DEMO_ADMIN, DEMO_REP,
+  ]);
 });
 
 describe("access", () => {
@@ -81,10 +84,10 @@ describe("access", () => {
   });
 
   it("blocks direct reads and writes of every table", async () => {
-    for (const table of ["admins", "groups", "members", "confirmations"]) {
+    for (const table of ["accounts", "groups", "members", "confirmations"]) {
       await expect(as(REP, `select 1 as value from ${table}`)).rejects.toThrow(/permission denied/);
     }
-    await expect(as(REP, `insert into admins values ('${REP}')`)).rejects.toThrow(/permission denied/);
+    await expect(as(REP, `insert into accounts values ('${REP}', true, false)`)).rejects.toThrow(/permission denied/);
   });
 
   it("hides a group from outsiders", async () => {
@@ -225,6 +228,78 @@ describe("the letter", () => {
     expect(seen.workers.map((w) => w.named?.name ?? null).sort()).toEqual([first, null].sort());
     expect(JSON.stringify(seen)).not.toContain("Hidden Person");
     expect(JSON.stringify(seen)).not.toContain(third);
+  });
+});
+
+describe("admins", () => {
+  type Admin = {
+    totals: { groups: number; members: number; verified: number; section20: number };
+    areas: { area: string; groups: number }[];
+    groups: { id: string; isDemo: boolean }[];
+    flagged: { id: string; name: string; reasons: string[]; excluded: boolean }[];
+  };
+  const admin = (who: string) => as<Admin>(who, "select admin_view() as value");
+  const exclude = (who: string, id: string, value = true) =>
+    as(who, "select set_excluded($1, $2) as value", [id, value]);
+
+  it("lets nobody else in", async () => {
+    for (const who of [REP, OUTSIDER, DEMO_REP]) {
+      await expect(admin(who)).rejects.toThrow("admin_only");
+    }
+  });
+
+  it("shows a demo admin demo groups only", async () => {
+    const real = await createGroup(REP);
+    const demo = await createGroup(DEMO_REP);
+    await join(worker(0), (await view(REP, real)).joinCode);
+    const [entry] = (await view(REP, real)).members;
+
+    expect((await admin(DEMO_ADMIN)).groups.map((g) => g.id)).toEqual([demo]);
+    expect((await admin(DEMO_ADMIN)).totals.members).toBe(0);
+    await expect(view(DEMO_ADMIN, real)).rejects.toThrow("not_allowed");
+    await expect(as(DEMO_ADMIN, "select letter_view($1) as value", [real])).rejects.toThrow("letter_not_allowed");
+    await expect(exclude(DEMO_ADMIN, entry.id)).rejects.toThrow("not_allowed");
+    expect((await admin(ADMIN)).totals.groups).toBe(2);
+  });
+
+  it("flags odd entries and says why", async () => {
+    const group = await createGroup(REP);
+    const code = (await view(REP, group)).joinCode;
+    for (const n of [0, 1, 2]) await join(worker(n), code);
+    await join(worker(3), code, { unpaidMonths: 13 }, false, "Long");
+    await join(worker(4), code, { grossPaisa: 9_000_000 }, false, "High");
+    await join(worker(5), code, {}, false, "Twin");
+    await join(worker(6), code, {}, false, "twin ");
+    for (let i = 0; i < 6; i++) await join(worker(7), code, {}, true, `Bulk ${i}`);
+
+    const reasons = Object.fromEntries((await admin(ADMIN)).flagged.map((f) => [f.name, f.reasons]));
+    expect(reasons).toMatchObject({
+      Long: ["long_unpaid"], High: ["high_wage"], Twin: ["duplicate"], twin: ["duplicate"], "Bulk 0": ["many_by_one"],
+    });
+    expect(Object.keys(reasons)).toHaveLength(10);
+  });
+
+  it("leaves an excluded entry out of the total and the letter until it is put back", async () => {
+    const group = await createGroup(REP);
+    const code = (await view(REP, group)).joinCode;
+    for (const n of [0, 1, 2]) await join(worker(n), code);
+    const mine = (await view(worker(0), group)).members.find((m) => m.isMine)!;
+    await confirm(worker(1), mine.id);
+    await confirm(worker(2), mine.id);
+
+    for (const who of [REP, worker(0), worker(1)]) {
+      await expect(exclude(who, mine.id)).rejects.toThrow("not_allowed");
+    }
+    const lettered = () =>
+      as<{ workers: object[] }>(REP, "select letter_view($1) as value", [group]).then((l) => l.workers.length);
+    await exclude(ADMIN, mine.id);
+    expect((await view(REP, group)).verifiedCount).toBe(0);
+    expect((await admin(ADMIN)).totals.verified).toBe(0);
+    expect((await admin(ADMIN)).flagged.map((f) => f.id)).toEqual([mine.id]);
+    expect(await lettered()).toBe(0);
+    await exclude(ADMIN, mine.id, false);
+    expect((await view(REP, group)).verifiedCount).toBe(1);
+    expect(await lettered()).toBe(1);
   });
 });
 
