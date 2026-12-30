@@ -85,7 +85,7 @@ export function GroupPage({ id }: { id: string }) {
       </div>
       {problem && <p className="error" role="alert">{problem}</p>}
 
-      <section className="slip total-slip" aria-labelledby="total-title">
+      <section className="sum" aria-labelledby="total-title">
         <h2 id="total-title">যাচাই করা {toBanglaDigits(group.verifiedCount)} জনের পাওনা</h2>
         {group.verifiedCount === 0 ? (
           <p>সহকর্মীরা নিশ্চিত করলে এখানে মোট টাকা উঠবে।</p>
@@ -93,7 +93,7 @@ export function GroupPage({ id }: { id: string }) {
           <>
             <p className="amount">{formatTaka(group.verifiedTotal.section20)}</p>
             <p>
-              এটি কমপক্ষে, ধারা ২০ ধরে। ধারা ২৬ খাটলে {formatTaka(group.verifiedTotal.section26)}।
+              কমপক্ষে, ধারা ২০ ধরে। ধারা ২৬ খাটলে {formatTaka(group.verifiedTotal.section26)}।
             </p>
           </>
         ) : (
@@ -103,34 +103,22 @@ export function GroupPage({ id }: { id: string }) {
       </section>
 
       <section className="stack">
-        <h2>সহকর্মীদের ডাকুন</h2>
+        <h2 className="visually-hidden">যা করতে পারেন</h2>
         <div className="actions">
           <button className="button primary" type="button" onClick={() => copyLink(group.joinCode)}>
-            লিংক কপি করুন
+            লিংক কপি
           </button>
+          {group.canSeeLetter && group.verifiedCount > 0 && (
+            <Link className="button" href={`/dol/${group.id}/dabipotro`}>দাবিপত্র দেখুন</Link>
+          )}
           <Link className="button" href={`/jog/${group.joinCode}`}>
             {group.canConfirm ? "অন্য কারও তথ্য লিখুন" : "নিজের তথ্য দিন"}
           </Link>
         </div>
         <p role="status">{copied}</p>
+        {group.canSeeLetter && group.verifiedCount === 0 && <p>অন্তত একজনের তথ্য যাচাই হলে দাবিপত্র তৈরি হবে।</p>}
         <p>মালিককে লিখিত অভিযোগ পাঠান {formatDate(complaintBy)}-এর মধ্যে, রেজিস্ট্রি ডাকে। <span className="soft">ধারা ৩৩</span></p>
       </section>
-
-      {group.canSeeLetter && (
-        <section className="stack">
-          <h2>দাবিপত্র</h2>
-          {group.verifiedCount > 0 ? (
-            <>
-              <p>যাচাই করা {toBanglaDigits(group.verifiedCount)} জনের পাওনা নিয়ে সরকারি অফিসে দেওয়ার চিঠি তৈরি আছে।</p>
-              <div className="actions">
-                <Link className="button" href={`/dol/${group.id}/dabipotro`}>দাবিপত্র দেখুন</Link>
-              </div>
-            </>
-          ) : (
-            <p>অন্তত একজনের তথ্য যাচাই হলে এখানে দাবিপত্র তৈরি হবে।</p>
-          )}
-        </section>
-      )}
 
       <section className="stack">
         <h2>দলে আছেন {toBanglaDigits(group.memberCount)} জন</h2>
@@ -139,7 +127,7 @@ export function GroupPage({ id }: { id: string }) {
         ) : (
           <p>যাঁকে নিজে চেনেন, শুধু তাঁকে নিশ্চিত করুন। {toBanglaDigits(CONFIRMATIONS_NEEDED)} জন নিশ্চিত করলে যাচাই হয়।</p>
         )}
-        <ul className="rows">
+        <ul className="list">
           {group.members.map((member) => (
             <MemberRow
               key={member.id}
@@ -166,32 +154,40 @@ function MemberRow({ member, canConfirm, onConfirm, onDelete }: {
   onDelete: () => void;
 }) {
   const verified = member.confirmations >= CONFIRMATIONS_NEEDED;
+  const hasButton = member.isMine || (canConfirm && !member.confirmedByMe);
+  const waitingFor = CONFIRMATIONS_NEEDED - member.confirmations;
   return (
     <li>
-      <div>
-        <strong>{member.name}</strong>
-        <p className="soft">{toBanglaDigits(member.joinedYear)} সাল থেকে</p>
-        <p className={verified ? "verified" : "soft"}>
-          {verified
-            ? "যাচাই করা"
-            : `${toBanglaDigits(CONFIRMATIONS_NEEDED)} জনের মধ্যে ${toBanglaDigits(member.confirmations)} জন নিশ্চিত করেছেন`}
-        </p>
-        {member.excluded && <p className="error">অ্যাডমিন এই তথ্য মোট হিসাব ও দাবিপত্র থেকে বাদ রেখেছেন।</p>}
-        {member.dues && <p>কমপক্ষে {formatTaka(member.dues.section20)}</p>}
+      <span className="badge" aria-hidden="true">{firstLetter(member.name)}</span>
+      <div className="main">
+        {member.name}
+        <span className={verified ? "note verified" : "note waiting"}>
+          {verified ? "যাচাই করা" : `আরও ${toBanglaDigits(waitingFor)} জন নিশ্চিত করলে যাচাই হবে`}
+        </span>
+        <span className="soft">
+          {toBanglaDigits(member.joinedYear)} সাল থেকে
+          {member.dues && hasButton && `, কমপক্ষে ${formatTaka(member.dues.section20)}`}
+        </span>
+        {member.excluded && <span className="note error">অ্যাডমিন এই তথ্য মোট হিসাব ও দাবিপত্র থেকে বাদ রেখেছেন।</span>}
+        {member.confirmedByMe && <span className="soft">আপনি নিশ্চিত করেছেন</span>}
       </div>
       {member.isMine ? (
         <button className="button small" type="button" onClick={onDelete} aria-label={`${member.name}-এর তথ্য মুছুন`}>
           মুছুন
         </button>
-      ) : member.confirmedByMe ? (
-        <span className="soft">আপনি নিশ্চিত করেছেন</span>
+      ) : hasButton ? (
+        <button className="button small" type="button" onClick={onConfirm} aria-label={`${member.name}-কে চিনি, নিশ্চিত করি`}>
+          আমি চিনি
+        </button>
       ) : (
-        canConfirm && (
-          <button className="button small" type="button" onClick={onConfirm} aria-label={`${member.name}-কে চিনি, নিশ্চিত করি`}>
-            আমি চিনি
-          </button>
-        )
+        member.dues && <span className="end">{formatTaka(member.dues.section20)}</span>
       )}
     </li>
   );
+}
+
+/** "রিনা" gives "রি": a Bangla letter keeps its vowel sign. */
+function firstLetter(name: string): string {
+  const [first] = new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(name);
+  return first.segment;
 }

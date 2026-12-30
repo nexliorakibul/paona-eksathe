@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DemoNote } from "@/components/demo-note";
 import { SignOutBar } from "@/components/sign-out-bar";
-import { formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
+import { formatAmount, formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
 import { errorMessage, setExcluded, viewAdmin, type AdminView, type FlagReason } from "@/lib/groups";
 
 const REASONS: Record<FlagReason, string> = {
@@ -50,14 +50,14 @@ export function AdminPage() {
       <div className="intro">
         {groups.length > 0 && groups.every((group) => group.isDemo) && <DemoNote />}
         <h1>অ্যাডমিন</h1>
-        <SignOutBar />
+        <SignOutBar onAdminPage />
       </div>
       {problem && <p className="error" role="alert">{problem}</p>}
 
-      <section className="slip total-slip" aria-labelledby="totals-title">
+      <section className="sum" aria-labelledby="totals-title">
         <h2 id="totals-title">সব দলের যাচাই করা পাওনা</h2>
         <p className="amount">{formatTaka(totals.section20)}</p>
-        <p>এটি কমপক্ষে, ধারা ২০ ধরে। ধারা ২৬ খাটলে {formatTaka(totals.section26)}।</p>
+        <p>কমপক্ষে, ধারা ২০ ধরে। ধারা ২৬ খাটলে {formatTaka(totals.section26)}।</p>
         <p className="soft">
           {toBanglaDigits(totals.groups)}টি দল, {toBanglaDigits(totals.members)} জন, তাঁদের মধ্যে{" "}
           {toBanglaDigits(totals.verified)} জন যাচাই করা।
@@ -68,15 +68,15 @@ export function AdminPage() {
         <h2>যে তথ্য আবার দেখা দরকার</h2>
         <p>এগুলো ভুল না-ও হতে পারে। প্রতিনিধির সঙ্গে কথা বলে তবেই বাদ দিন। বাদ দিলেও তথ্য মোছে না, ফিরিয়ে আনা যায়।</p>
         {flagged.length === 0 && <p>এখন এমন কোনো তথ্য নেই।</p>}
-        <ul className="rows">
+        <ul className="list">
           {flagged.map((entry) => (
             <li key={entry.id}>
-              <div>
-                <strong>{entry.name}</strong>
-                <p><Link href={`/dol/${entry.groupId}`}>{entry.factoryName}</Link></p>
-                {entry.reasons.map((reason) => <p key={reason}>{REASONS[reason]}</p>)}
+              <div className="main">
+                {entry.name}
+                <p className="note"><Link href={`/dol/${entry.groupId}`}>{entry.factoryName}</Link></p>
+                {entry.reasons.map((reason) => <p className="note" key={reason}>{REASONS[reason]}</p>)}
                 <p className="soft">কমপক্ষে {formatTaka(entry.section20)}</p>
-                {entry.excluded && <p className="error">হিসাব থেকে বাদ আছে</p>}
+                {entry.excluded && <p className="note error">হিসাব থেকে বাদ আছে</p>}
               </div>
               <button
                 className="button small"
@@ -100,7 +100,7 @@ export function AdminPage() {
                 <th scope="col">এলাকা</th>
                 <th scope="col" className="number">দল</th>
                 <th scope="col" className="number">যাচাই করা</th>
-                <th scope="col" className="number">কমপক্ষে পাওনা</th>
+                <th scope="col" className="number">টাকা</th>
               </tr>
             </thead>
             <tbody>
@@ -109,7 +109,7 @@ export function AdminPage() {
                   <th scope="row">{row.area}</th>
                   <td className="number">{toBanglaDigits(row.groups)}</td>
                   <td className="number">{toBanglaDigits(row.verified)}</td>
-                  <td className="number">{formatTaka(row.section20)}</td>
+                  <td className="number">{formatAmount(row.section20)}</td>
                 </tr>
               ))}
             </tbody>
@@ -119,17 +119,17 @@ export function AdminPage() {
 
       <section className="stack">
         <h2>সব দল</h2>
-        <ul className="rows">
+        <ul className="list">
           {groups.map((group) => (
             <li key={group.id}>
-              <div>
+              <div className="main">
                 <Link href={`/dol/${group.id}`}>{group.factoryName}</Link>
-                <p className="soft">{group.area}, বন্ধ {formatDate(group.closedOn)}</p>
+                <span className="soft">{group.area}, বন্ধ {formatDate(group.closedOn)}</span>
+                <span className="soft">
+                  {toBanglaDigits(group.members)} জনের মধ্যে {toBanglaDigits(group.verified)} জন যাচাই করা
+                </span>
               </div>
-              <div>
-                <p>{toBanglaDigits(group.members)} জনের মধ্যে {toBanglaDigits(group.verified)} জন যাচাই করা</p>
-                <p>কমপক্ষে {formatTaka(group.section20)}</p>
-              </div>
+              <span className="end">{formatTaka(group.section20)}</span>
             </li>
           ))}
         </ul>

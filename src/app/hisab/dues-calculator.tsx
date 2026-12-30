@@ -1,43 +1,58 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { DuesSlip } from "@/components/dues-slip";
-import { TextField, WageFields, YesNoField } from "@/components/fields";
-import { CHOOSE, focusFirstError, readClaim, type FormErrors } from "@/lib/claim-form";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { joinedStep, wageSteps } from "@/components/claim-steps";
+import { DuesList } from "@/components/dues-list";
+import { TextField, YesNoField } from "@/components/fields";
+import { ChevronIcon } from "@/components/icons";
+import { StepForm, type Step } from "@/components/step-form";
+import { CHOOSE, readClaim, type FormErrors } from "@/lib/claim-form";
 import { calculateDeadlines, calculateDues, type Deadlines, type Dues } from "@/lib/dues";
-import { formatDate, toBanglaDigits } from "@/lib/format";
+import { formatDate, formatTaka } from "@/lib/format";
 
 type Outcome = { kind: "epz" } | { kind: "dues"; dues: Dues; deadlines: Deadlines };
 
+const steps = (errors: FormErrors): Step[] => [
+  {
+    field: "epz",
+    question: <YesNoField name="epz" legend="কারখানাটি কি EPZ-এর ভেতরে?" error={errors.epz} />,
+  },
+  joinedStep(errors),
+  {
+    field: "closedOn",
+    question: <TextField name="closedOn" type="date" label="কারখানা কবে বন্ধ হয়েছে?" error={errors.closedOn} />,
+  },
+  ...wageSteps(errors),
+];
+
+function validate(data: FormData): FormErrors {
+  const { errors } = readClaim(data);
+  if (!data.get("epz")) errors.epz = CHOOSE;
+  return errors;
+}
+
 export function DuesCalculator() {
-  const [errors, setErrors] = useState<FormErrors>({});
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
 
   function showOutcome(next: Outcome) {
-    setErrors({});
     setOutcome(next);
     // The heading exists only after React has rendered the result.
     requestAnimationFrame(() => {
       resultRef.current?.focus({ preventScroll: true });
-      resultRef.current?.scrollIntoView({ block: "start" });
+      window.scrollTo(0, 0);
     });
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    if (data.get("epz") === "yes") return showOutcome({ kind: "epz" });
+  function stopForEpz(field: string, data: FormData): boolean {
+    if (field !== "epz" || data.get("epz") !== "yes") return false;
+    showOutcome({ kind: "epz" });
+    return true;
+  }
 
-    const { input, errors: found } = readClaim(data);
-    if (!data.get("epz")) found.epz = CHOOSE;
-    if (focusFirstError(form, found)) {
-      setErrors(found);
-      setOutcome(null);
-      return;
-    }
-
+  function finish(data: FormData) {
+    const { input } = readClaim(data);
     showOutcome({
       kind: "dues",
       dues: calculateDues(input),
@@ -47,37 +62,43 @@ export function DuesCalculator() {
 
   return (
     <>
-      {/* An old result must not sit beside changed answers. */}
-      <form
-        className="form"
-        noValidate
-        onSubmit={handleSubmit}
-        onChange={() => setOutcome(null)}
+      <StepForm
+        steps={steps}
+        validate={validate}
+        onAnswer={stopForEpz}
+        onDone={finish}
+        submitLabel="হিসাব দেখুন"
+        hidden={outcome !== null}
       >
-        <YesNoField name="epz" legend="কারখানাটি কি EPZ-এর ভেতরে?" error={errors.epz} />
-        <div className="pair">
-          <TextField name="joinedOn" type="date" label="কবে যোগ দিয়েছিলেন?" error={errors.joinedOn} />
-          <TextField name="closedOn" type="date" label="কারখানা কবে বন্ধ হয়েছে?" error={errors.closedOn} />
-        </div>
-        <WageFields errors={errors} />
-        <YesNoField name="permanent" legend="আপনি কি স্থায়ী শ্রমিক ছিলেন?" error={errors.permanent} />
-        <button className="button primary" type="submit">হিসাব করুন</button>
-      </form>
+        <p className="soft">যা লিখেছেন তা আপনার ফোনেই থাকবে, কোথাও পাঠানো হবে না।</p>
+      </StepForm>
 
+      {outcome?.kind === "epz" && (
+        <div className="intro">
+          <h2 ref={resultRef} tabIndex={-1}>EPZ-এর জন্য আলাদা আইন</h2>
+          <p>
+            EPZ-এর কারখানায় বাংলাদেশ ইপিজেড শ্রম আইন চলে। এখানে হিসাব দেখালে ভুল হতে পারে।
+            আপনার EPZ-এর BEPZA অফিসে যোগাযোগ করুন।
+          </p>
+        </div>
+      )}
+      {outcome?.kind === "dues" && (
+        <>
+          <div className="sum">
+            <h2 ref={resultRef} tabIndex={-1}>আপনার আনুমানিক পাওনা, কমপক্ষে</h2>
+            <p className="amount">{formatTaka(outcome.dues.retrenchment.totalPaisa)}</p>
+            <p>কাজ না থাকায় ছাঁটাই ধরলে, ধারা ২০</p>
+          </div>
+          <Result dues={outcome.dues} deadlines={outcome.deadlines} />
+        </>
+      )}
       {outcome && (
-        <section className="block result" aria-labelledby="result-title">
-          <h2 id="result-title" ref={resultRef} tabIndex={-1}>
-            {outcome.kind === "epz" ? "EPZ-এর জন্য আলাদা আইন" : "আপনার আনুমানিক পাওনা"}
-          </h2>
-          {outcome.kind === "epz" ? (
-            <p>
-              EPZ-এর কারখানায় বাংলাদেশ ইপিজেড শ্রম আইন চলে। এখানে হিসাব দেখালে ভুল হতে পারে।
-              আপনার EPZ-এর BEPZA অফিসে যোগাযোগ করুন।
-            </p>
-          ) : (
-            <Result dues={outcome.dues} deadlines={outcome.deadlines} />
+        <div className="stack">
+          {outcome.kind === "dues" && (
+            <Link className="button primary" href="/dol">সহকর্মীদের সঙ্গে দাবি করি</Link>
           )}
-        </section>
+          <button className="button" type="button" onClick={() => setOutcome(null)}>উত্তর বদলান</button>
+        </div>
       )}
     </>
   );
@@ -86,55 +107,50 @@ export function DuesCalculator() {
 function Result({ dues, deadlines }: { dues: Dues; deadlines: Deadlines }) {
   return (
     <>
-      <p>
-        পূর্ণ চাকরি {toBanglaDigits(dues.completedYears)} বছর ধরা হয়েছে।
-        {dues.completedYears === 0 &&
-          " এক বছর পূর্ণ না হওয়ায় ক্ষতিপূরণ ধরা হয়নি।"}
-        {dues.termination &&
-          " কোন ধারা খাটবে তা এই হিসাব ঠিক করে না, তাই দুটিই দেখানো হলো।"}
-      </p>
-      <div className="slips">
-        <DuesSlip
-          title="ছাঁটাই ধরলে"
-          note="কাজ না থাকায় চাকরি শেষ হলে।"
-          section="ধারা ২০"
-          noticeLabel="নোটিশের বদলে ১ মাস"
-          dues={dues.retrenchment}
-        />
-        {dues.termination && (
-          <DuesSlip
-            title="মালিক চাকরির অবসান করলে"
-            note="আগে নোটিশ না পেয়ে থাকলে।"
-            section="ধারা ২৬"
-            noticeLabel="নোটিশের বদলে ১২০ দিন"
-            dues={dues.termination}
-          />
+      <div className="stack">
+        <DuesList dues={dues.retrenchment} years={dues.completedYears} section="ধারা ২০" notice="১ মাস" />
+        {dues.termination ? (
+          <>
+            <details className="more">
+              <summary>
+                <span className="main">
+                  ধারা ২৬ খাটলে <span className="soft">মালিক নোটিশ ছাড়া চাকরির অবসান করলে</span>
+                </span>
+                <span className="end">{formatTaka(dues.termination.totalPaisa)}</span>
+                <ChevronIcon />
+              </summary>
+              <DuesList dues={dues.termination} years={dues.completedYears} section="ধারা ২৬" notice="১২০ দিন" />
+            </details>
+            <p>কোন ধারা খাটবে তা এই হিসাব ঠিক করে না, তাই দুটিই দেখানো হলো।</p>
+          </>
+        ) : (
+          <p>স্থায়ী শ্রমিক না হলে ধারা ২৬-এর নিয়ম আলাদা। শ্রমিক সংগঠনের পরামর্শ নিন।</p>
         )}
+        {dues.completedYears === 0 && <p>এক বছর পূর্ণ না হওয়ায় ক্ষতিপূরণ ধরা হয়নি।</p>}
+        {dues.gratuityMayBeHigher && (
+          <p>কারখানায় গ্র্যাচুইটি চালু থাকলে আপনার ক্ষতিপূরণ এর চেয়ে বেশি হতে পারে।</p>
+        )}
+        <p>জমা ছুটি, বোনাস ও প্রভিডেন্ট ফান্ডের টাকা এখানে ধরা হয়নি। সেগুলো আলাদা চাইবেন।</p>
       </div>
-      {!dues.termination && (
-        <p>স্থায়ী শ্রমিক না হলে ধারা ২৬-এর নিয়ম আলাদা। শ্রমিক সংগঠনের পরামর্শ নিন।</p>
-      )}
-      {dues.gratuityMayBeHigher && (
-        <p>কারখানায় গ্র্যাচুইটি চালু থাকলে আপনার ক্ষতিপূরণ এর চেয়ে বেশি হতে পারে।</p>
-      )}
-      <p>জমা ছুটি, বোনাস ও প্রভিডেন্ট ফান্ডের টাকা এখানে ধরা হয়নি। সেগুলো আলাদা চাইবেন।</p>
 
-      <h3>তারিখগুলো মনে রাখুন</h3>
-      <dl className="dates">
-        <div>
-          <dt>{formatDate(deadlines.complaintBy)}</dt>
-          <dd>এর মধ্যে মালিককে রেজিস্ট্রি ডাকে লিখিত অভিযোগ দিন। <span className="soft">ধারা ৩৩</span></dd>
-        </div>
-        <div>
-          <dt>{formatDate(deadlines.employerPaysBy)}</dt>
-          <dd>প্রায় এই তারিখের মধ্যে মালিককে সব পাওনা দিতে হবে। সরকারি ছুটি থাকলে কিছুটা পেছাবে। <span className="soft">ধারা ৩০</span></dd>
-        </div>
-        <div>
-          <dt>{formatDate(deadlines.wageClaimBy)}</dt>
-          <dd>এর আগেই বাকি বেতনের জন্য শ্রম আদালতে যাওয়া নিরাপদ। <span className="soft">ধারা ১৩২</span></dd>
-        </div>
-      </dl>
-      <p>বিনা খরচে শ্রমিক হেল্পলাইন: <a href="tel:16357">১৬৩৫৭</a></p>
+      <section className="stack">
+        <h2>আপনার সময়সীমা</h2>
+        <dl className="list">
+          <div>
+            <dt>মালিককে লিখিত অভিযোগ <span className="soft">রেজিস্ট্রি ডাকে, ধারা ৩৩</span></dt>
+            <dd>{formatDate(deadlines.complaintBy)}</dd>
+          </div>
+          <div>
+            <dt>মালিক সব পাওনা দেবেন <span className="soft">প্রায়, সরকারি ছুটিতে পেছাবে। ধারা ৩০</span></dt>
+            <dd>{formatDate(deadlines.employerPaysBy)}</dd>
+          </div>
+          <div>
+            <dt>শ্রম আদালতে যাওয়া <span className="soft">এর আগেই, বাকি বেতনের জন্য। ধারা ১৩২</span></dt>
+            <dd>{formatDate(deadlines.wageClaimBy)}</dd>
+          </div>
+        </dl>
+        <p>বিনা খরচে শ্রমিক হেল্পলাইন: <a href="tel:16357">১৬৩৫৭</a></p>
+      </section>
     </>
   );
 }

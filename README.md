@@ -8,7 +8,7 @@ Built for the SEU CS SPARK 2026 Hackathon. **SDG 8, Target 8.8:** protect labour
 
 ## What it does
 
-- **Calculator** (`/hisab`): seven questions, no login. Shows unpaid wages, compensation and notice pay with the section of the law beside each, and the deadlines.
+- **Calculator** (`/hisab`): seven questions, one at a time, no login. Shows unpaid wages, compensation and notice pay with the section of the law beside each, and the deadlines.
 - **Groups** (`/dol`): one person opens a group and shares a link. Co-workers join without a phone number or email.
 - **Confirmation**: an entry counts once two co-workers confirm it.
 - **Demand letter**: a Bangla application for conciliation under section 124A, ready to print on A4.
@@ -75,7 +75,7 @@ npm run build
 
 ## Disclosure
 
-**AI.** Claude Code (Anthropic, model Claude Opus 5.6) compared topics, read the law, planned the build, and wrote the code, tests, design, Bangla text and documentation. The Hallmark design skill guided the visual style. The app itself does not use AI.
+**AI.** Claude Code (Anthropic, model Claude Opus 5.6) compared topics, read the law, planned the build, and wrote the code, tests, design, Bangla text and documentation. The Hallmark design skill guided the first version of the look, and app screens on Mobbin informed the current one. The app itself does not use AI.
 
 **Team.** Chose the problem, approved the roles, features and plan, decided what to build at each step, and set up the accounts.
 
@@ -92,4 +92,4 @@ npm run build
 | @electric-sql/pglite | 0.6.4 | Apache-2.0 |
 | eslint | 10.17.0 | MIT |
 
-The font is Anek Bangla (SIL Open Font License), through `next/font`.
+The font is Hind Siliguri (SIL Open Font License), through `next/font`. The icons are from Tabler Icons (MIT).

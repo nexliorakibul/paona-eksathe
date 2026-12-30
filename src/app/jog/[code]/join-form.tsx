@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
-import { TextField, WageFields, YesNoField } from "@/components/fields";
-import { CHOOSE, focusFirstError, readClaim, type FormErrors } from "@/lib/claim-form";
+import { useEffect, useState } from "react";
+import { joinedStep, wageSteps } from "@/components/claim-steps";
+import { TextField, YesNoField } from "@/components/fields";
+import { StepForm, type Step } from "@/components/step-form";
+import { CHOOSE, readClaim, type FormErrors } from "@/lib/claim-form";
 import { formatDate } from "@/lib/format";
 import { errorMessage, joinGroup, previewGroup, type GroupPreview } from "@/lib/groups";
 
 export function JoinForm({ code }: { code: string }) {
   const router = useRouter();
   const [group, setGroup] = useState<GroupPreview | null>(null);
-  const [errors, setErrors] = useState<FormErrors>({});
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -32,36 +33,67 @@ export function JoinForm({ code }: { code: string }) {
   }
   const { id, closedOn, alreadyJoined } = group;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const name = String(data.get("name") ?? "").trim();
-    const { input, errors: found } = readClaim(data, closedOn);
-    if (name.length < 2) found.name = "নাম বা ডাকনাম লিখুন";
-    if (!alreadyJoined && !data.get("other")) found.other = CHOOSE;
-    if (!data.get("letter")) found.letter = CHOOSE;
-    setErrors(found);
-    if (focusFirstError(form, found)) return;
+  function validate(data: FormData): FormErrors {
+    const { errors } = readClaim(data, closedOn);
+    if (String(data.get("name") ?? "").trim().length < 2) errors.name = "নাম বা ডাকনাম লিখুন";
+    if (!data.get("other")) errors.other = CHOOSE;
+    if (!data.get("letter")) errors.letter = CHOOSE;
+    return errors;
+  }
 
+  async function join(data: FormData): Promise<boolean> {
     setBusy(true);
     setProblem("");
     try {
       await joinGroup(code, {
-        name,
+        name: String(data.get("name")).trim(),
         forSomeoneElse: alreadyJoined || data.get("other") === "yes",
         nameInLetter: data.get("letter") === "yes",
-        claim: input,
+        claim: readClaim(data, closedOn).input,
       });
-      // Next.js keeps this page alive in the background, so clear it for the next visit.
-      form.reset();
       router.push(`/dol/${id}`);
+      return true;
     } catch (error) {
       setProblem(errorMessage(error));
+      return false;
     } finally {
       setBusy(false);
     }
   }
+
+  const steps = (errors: FormErrors): Step[] => [
+    ...(alreadyJoined
+      ? []
+      : [{
+          field: "other",
+          question: <YesNoField name="other" legend="আপনি কি অন্য কারও হয়ে লিখছেন?" error={errors.other} />,
+        }]),
+    {
+      field: "name",
+      question: (
+        <TextField
+          name="name"
+          label="শ্রমিকের নাম বা ডাকনাম কী?"
+          hint="সহকর্মীরা যেন চিনতে পারেন। ফোন বা NID নম্বর লিখবেন না।"
+          maxLength={40}
+          error={errors.name}
+        />
+      ),
+    },
+    joinedStep(errors),
+    ...wageSteps(errors),
+    {
+      field: "letter",
+      question: (
+        <YesNoField
+          name="letter"
+          legend="দাবিপত্রে এই নাম দেওয়া যাবে?"
+          hint="হ্যাঁ বললে সরকারি অফিসের চিঠিতে নাম, যোগ দেওয়ার তারিখ আর মজুরি থাকবে। না বললে শুধু ক্রমিক নম্বর আর মোট পাওনা থাকবে।"
+          error={errors.letter}
+        />
+      ),
+    },
+  ];
 
   return (
     <>
@@ -75,32 +107,10 @@ export function JoinForm({ code }: { code: string }) {
           </p>
         )}
       </div>
-      <form className="form" noValidate onSubmit={handleSubmit}>
-        {!alreadyJoined && (
-          <YesNoField name="other" legend="আপনি কি অন্য কারও হয়ে লিখছেন?" error={errors.other} />
-        )}
-        <TextField
-          name="name"
-          label="শ্রমিকের নাম বা ডাকনাম"
-          hint="সহকর্মীরা যেন চিনতে পারেন। ফোন বা NID নম্বর লিখবেন না।"
-          maxLength={40}
-          error={errors.name}
-        />
-        <TextField name="joinedOn" type="date" label="কবে যোগ দিয়েছিলেন?" error={errors.joinedOn} />
-        <WageFields errors={errors} />
-        <YesNoField name="permanent" legend="স্থায়ী শ্রমিক ছিলেন?" error={errors.permanent} />
-        <YesNoField
-          name="letter"
-          legend="দাবিপত্রে এই নাম দেওয়া যাবে?"
-          hint="হ্যাঁ বললে সরকারি অফিসের চিঠিতে নাম, যোগ দেওয়ার তারিখ আর মজুরি থাকবে। না বললে শুধু ক্রমিক নম্বর আর মোট পাওনা থাকবে।"
-          error={errors.letter}
-        />
+      <StepForm steps={steps} validate={validate} onDone={join} submitLabel={busy ? "যোগ হচ্ছে…" : "দলে যোগ দিন"} busy={busy}>
         <p className="soft">অ্যাপে বেতনের তথ্য দেখবেন শুধু আপনি, দলের প্রতিনিধি আর অ্যাডমিন।</p>
         {problem && <p className="error" role="alert">{problem}</p>}
-        <button className="button primary" type="submit" disabled={busy}>
-          {busy ? "যোগ হচ্ছে…" : "দলে যোগ দিন"}
-        </button>
-      </form>
+      </StepForm>
     </>
   );
 }

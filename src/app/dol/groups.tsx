@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { TextField, YesNoField } from "@/components/fields";
+import { ChevronIcon } from "@/components/icons";
 import { SignOutBar } from "@/components/sign-out-bar";
 import { CHOOSE, focusFirstError, type FormErrors } from "@/lib/claim-form";
 import { formatDate } from "@/lib/format";
@@ -58,14 +59,16 @@ export function Groups() {
       {groups.length > 0 && (
         <section className="stack">
           <h2>আমার দল</h2>
-          <ul className="rows">
+          <div className="list">
             {groups.map((group) => (
-              <li key={group.id}>
-                <Link href={`/dol/${group.id}`}>{group.factoryName}</Link>
-                <span className="soft">{group.area}, বন্ধ {formatDate(group.closedOn)}</span>
-              </li>
+              <Link className="go" key={group.id} href={`/dol/${group.id}`}>
+                <span className="main">
+                  {group.factoryName} <span className="soft">{group.area}, বন্ধ {formatDate(group.closedOn)}</span>
+                </span>
+                <ChevronIcon />
+              </Link>
             ))}
-          </ul>
+          </div>
         </section>
       )}
       <section className="stack">

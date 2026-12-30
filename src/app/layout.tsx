@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Anek_Bangla } from "next/font/google";
+import { Hind_Siliguri } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
-const anek = Anek_Bangla({
-  variable: "--font-anek",
+const hind = Hind_Siliguri({
+  variable: "--font-hind",
   subsets: ["bengali", "latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" className={anek.variable}>
+    <html lang="bn" className={hind.variable}>
       <body>
         <a className="skip" href="#main">মূল অংশে যান</a>
         <header className="bar">

@@ -46,7 +46,7 @@ export default function DocsPage() {
           <p>Demo accounts are not set up on this copy of the app.</p>
         )}
         <ol>
-          <li><Link href="/hisab">Calculator</Link>: seven questions, then dues line by line with the section of the law.</li>
+          <li><Link href="/hisab">Calculator</Link>: seven questions, one at a time, then dues line by line with the section of the law.</li>
           <li>Representative: open a group, copy its link, then open the demand letter and print it.</li>
           <li>Worker: open a group and confirm a co-worker who is still waiting.</li>
           <li>Admin: see totals by area and set aside an odd entry. It can be put back.</li>
@@ -129,7 +129,7 @@ export default function DocsPage() {
         <h3>AI</h3>
         <p>
           Claude Code (Anthropic, model Claude Opus 5.6) compared topics, read the law, planned the build, and wrote
-          the code, tests, design, Bangla text and these docs. The Hallmark design skill guided the visual style.
+          the code, tests, design, Bangla text and these docs. The Hallmark design skill guided the first version of the look, and app screens on Mobbin informed the current one.
           The app itself does not use AI: every amount comes from fixed rules.
         </p>
         <h3>Team</h3>
@@ -140,7 +140,7 @@ export default function DocsPage() {
         <h3>Libraries and services</h3>
         <p>
           Next.js, React, Supabase, Tailwind CSS, TypeScript, Vitest, PGlite and ESLint, all open source. The font is
-          Anek Bangla (SIL Open Font License), served from this site. The database and sign-in run on Supabase.
+          Hind Siliguri (SIL Open Font License), served from this site, and the icons are from Tabler Icons (MIT). The database and sign-in run on Supabase.
         </p>
       </section>
     </article>

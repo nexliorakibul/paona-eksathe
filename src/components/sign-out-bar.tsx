@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { myAccount, signOut, type Account } from "@/lib/groups";
 
 /** Shown only to password accounts. Signing out would cost a worker their entry. */
-export function SignOutBar() {
+export function SignOutBar({ onAdminPage = false }: { onAdminPage?: boolean }) {
   const [account, setAccount] = useState<Account>(null);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function SignOutBar() {
   return (
     <div className="bar-note">
       <span>{account.isDemo ? "ডেমো অ্যাকাউন্টে আছেন।" : "অ্যাকাউন্টে ঢুকেছেন।"}</span>
-      {account.isAdmin && <Link href="/admin">অ্যাডমিন পাতা</Link>}
+      {account.isAdmin && !onAdminPage && <Link href="/admin">অ্যাডমিন পাতা</Link>}
       <button className="button small" type="button" onClick={leave}>
         বের হন
       </button>
