@@ -1,0 +1,124 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (deal 2/3, seed bangla-app-garment-workers-bd1e·13b58a63·2026-12-30·r0)
+ * nav: top bar, wordmark only · signature: the dues set as a payslip with a torn foot · states: empty, invalid, EPZ stop, result · dose: white
+ * axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, first pass; faces swapped to Anek Bangla because the theme's have no Bangla */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css";
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 400 1.125rem/1.65 var(--font-body);
+}
+main { flex: 1; }
+.wrap { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: clamp(var(--space-md), 4vw, var(--space-xl)); }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+.lead { font-size: 1.25rem; line-height: 1.6; max-width: 34rem; }
+.soft { color: var(--color-muted); font-size: 1rem; }
+a { color: var(--color-accent-deep); text-decoration: underline; text-underline-offset: 0.25em; }
+a:hover { color: var(--color-ink); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+.skip { position: absolute; inset-inline-start: 1rem; inset-block-start: -6rem; padding: var(--space-sm) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
+.skip:focus { inset-block-start: 0.5rem; z-index: var(--z-sticky); }
+
+.bar { border-bottom: 1px solid var(--color-rule); }
+.bar .wrap { display: flex; align-items: center; min-height: 3.75rem; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 1.25rem; color: var(--color-ink); text-decoration: none; }
+.foot { margin-top: var(--space-2xl); padding-block: var(--space-lg) 2rem; border-top: 1px solid var(--color-rule); font-size: 1rem; }
+.foot p { max-width: 46rem; }
+.foot p + p { margin-top: var(--space-xs); }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: var(--space-xs) 1.75rem;
+  border-radius: var(--radius-input);
+  font: 700 1.25rem/1.4 var(--font-body);
+  text-decoration: none; cursor: pointer;
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+.button:active { transform: translateY(3px); }
+.button.primary { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: 0 3px 0 var(--color-accent-deep); }
+.button.primary:hover { background: var(--color-accent-deep); color: var(--color-accent-ink); }
+.button:disabled { background: var(--color-muted); box-shadow: none; cursor: not-allowed; }
+
+.hero { display: grid; gap: var(--space-xl); padding-block: 2rem; align-items: center; }
+.hero .lead { margin-block: var(--space-sm) var(--space-lg); }
+.block { margin-top: 3rem; }
+.intro { padding-block: 2rem var(--space-lg); }
+.intro .lead { margin-top: var(--space-xs); }
+
+/* The torn foot is cut with a mask, so the shadow sits on the wrapper. */
+.slip {
+  --tooth: 12px;
+  padding: var(--space-lg) 1.25rem calc(1.25rem + var(--tooth));
+  background: var(--glint);
+  border-top: 4px solid var(--color-accent);
+  -webkit-mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) bottom / var(--tooth) 51% repeat-x, linear-gradient(black 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat;
+  mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) bottom / var(--tooth) 51% repeat-x, linear-gradient(black 0 0) top / 100% calc(100% - var(--tooth) / 2) no-repeat;
+}
+.slip dl { margin-top: var(--space-md); }
+.slip dl > div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: 0.6rem; border-top: 1px dashed var(--color-rule); }
+.slip dd { margin-inline-start: auto; font-weight: 500; white-space: nowrap; }
+.slip .total { border-top: 2px solid var(--color-ink); align-items: baseline; font-weight: 700; }
+.slip .total dd { font-size: 1.625rem; font-weight: 700; color: var(--color-accent-deep); }
+.slips { display: grid; gap: var(--space-lg); }
+
+.dates { margin-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+.dates > div { padding-block: 0.9rem; border-bottom: 1px solid var(--color-rule); }
+.dates dt { font-weight: 700; font-size: 1.25rem; }
+
+.form { display: grid; gap: 1.75rem; max-width: 46rem; }
+.form .button { justify-self: start; }
+.pair { display: grid; gap: 1.75rem; align-items: end; }
+.field label, .field legend { font-weight: 500; font-size: 1.1875rem; }
+.field input:not([type="radio"]) {
+  width: 100%; min-height: 56px; margin-top: 0.4rem; padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-muted); border-radius: var(--radius-input);
+  background: var(--glint); color: var(--color-ink); font: 500 1.25rem/1.4 var(--font-body);
+}
+.field input[aria-invalid="true"] { border: 2px solid var(--color-error); }
+.error { margin-top: 0.4rem; color: var(--color-error); font-weight: 500; }
+.keys { display: flex; gap: var(--space-sm); margin-top: var(--space-xs); }
+.keys label {
+  display: flex; align-items: center; gap: 0.6rem;
+  min-height: 56px; min-width: 7.5rem; padding: var(--space-xs) 1.25rem;
+  border: 1px solid var(--color-muted); border-radius: var(--radius-input);
+  background: var(--glint); cursor: pointer;
+}
+.keys label:hover { border-color: var(--color-ink); }
+.keys label:has(:checked) { background: var(--color-accent-soft); border-color: var(--color-accent-deep); }
+.keys label:has(:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.keys input { width: 1.4rem; height: 1.4rem; accent-color: var(--color-accent-deep); }
+.keys input:focus-visible { outline: none; }
+
+.result { display: grid; gap: 1.25rem; scroll-margin-top: 1rem; }
+.result > p { max-width: 46rem; }
+.result h2 { scroll-margin-top: 1rem; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.75rem; line-height: 1.3; }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); padding-block: var(--space-2xl); }
+  .slip { padding-inline: 1.75rem; }
+  .pair, .slips { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dates > div { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-lg); align-items: baseline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+  .button:active { transform: none; }
+}

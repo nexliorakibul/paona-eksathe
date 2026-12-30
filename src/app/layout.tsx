@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { Anek_Bangla } from "next/font/google";
+import Link from "next/link";
+import "./globals.css";
+
+const anek = Anek_Bangla({
+  variable: "--font-anek",
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "700"],
+});
+
+export const metadata: Metadata = {
+  title: { default: "পাওনা একসাথে", template: "%s | পাওনা একসাথে" },
+  description: "কারখানা বন্ধ হলে শ্রমিকের পাওনা কত, শ্রম আইনের ধারা ধরে হিসাব করুন।",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="bn" className={anek.variable}>
+      <body>
+        <a className="skip" href="#main">মূল অংশে যান</a>
+        <header className="bar">
+          <div className="wrap">
+            <Link className="brand" href="/">পাওনা একসাথে</Link>
+          </div>
+        </header>
+        <main id="main" className="wrap">{children}</main>
+        <footer className="foot">
+          <div className="wrap">
+            <p>এটি আনুমানিক হিসাব, আইনি পরামর্শ নয়। দাবি জানানোর আগে শ্রমিক সংগঠন বা আইনজীবীকে দেখিয়ে নিন।</p>
+            <p>
+              সূত্র:{" "}
+              <a href="https://bef.org.bd/wp-content/uploads/2026/12/Bangladesh-Labour-Act-2006_English-Project.pdf">
+                বাংলাদেশ শ্রম আইন ২০০৬, ইংরেজি অনুবাদ (PDF)
+              </a>
+            </p>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
