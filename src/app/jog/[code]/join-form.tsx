@@ -89,10 +89,10 @@ export function JoinForm({ code }: { code: string }) {
         <YesNoField
           name="letter"
           legend="দাবিপত্রে এই নাম দেওয়া যাবে?"
-          hint="না বললে দাবিপত্রে নামের বদলে শুধু ক্রমিক নম্বর থাকবে।"
+          hint="হ্যাঁ বললে সরকারি অফিসের চিঠিতে নাম, যোগ দেওয়ার তারিখ আর মজুরি থাকবে। না বললে শুধু ক্রমিক নম্বর আর মোট পাওনা থাকবে।"
           error={errors.letter}
         />
-        <p className="soft">বেতনের তথ্য দেখবেন শুধু আপনি, দলের প্রতিনিধি আর অ্যাডমিন।</p>
+        <p className="soft">অ্যাপে বেতনের তথ্য দেখবেন শুধু আপনি, দলের প্রতিনিধি আর অ্যাডমিন।</p>
         {problem && <p className="error" role="alert">{problem}</p>}
         <button className="button primary" type="submit" disabled={busy}>
           {busy ? "যোগ হচ্ছে…" : "দলে যোগ দিন"}

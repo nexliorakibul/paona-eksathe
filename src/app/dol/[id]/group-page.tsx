@@ -112,6 +112,22 @@ export function GroupPage({ id }: { id: string }) {
         <p>মালিককে লিখিত অভিযোগ পাঠান {formatDate(complaintBy)}-এর মধ্যে, রেজিস্ট্রি ডাকে। <span className="soft">ধারা ৩৩</span></p>
       </section>
 
+      {group.isRepresentative && (
+        <section className="stack">
+          <h2>দাবিপত্র</h2>
+          {group.verifiedCount > 0 ? (
+            <>
+              <p>যাচাই করা {toBanglaDigits(group.verifiedCount)} জনের পাওনা নিয়ে সরকারি অফিসে দেওয়ার চিঠি তৈরি আছে।</p>
+              <div className="actions">
+                <Link className="button" href={`/dol/${group.id}/dabipotro`}>দাবিপত্র দেখুন</Link>
+              </div>
+            </>
+          ) : (
+            <p>অন্তত একজনের তথ্য যাচাই হলে এখানে দাবিপত্র তৈরি হবে।</p>
+          )}
+        </section>
+      )}
+
       <section className="stack">
         <h2>দলে আছেন {toBanglaDigits(group.memberCount)} জন</h2>
         {group.memberCount === 0 ? (

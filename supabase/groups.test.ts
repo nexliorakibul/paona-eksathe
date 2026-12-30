@@ -1,12 +1,12 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
 import { calculateDues, type DuesInput } from "../src/lib/dues";
 
-const migration = readFileSync(
-  new URL("./migrations/20261230230000_groups.sql", import.meta.url),
-  "utf8",
-);
+const folder = new URL("./migrations/", import.meta.url);
+const migrations = readdirSync(folder)
+  .sort()
+  .map((file) => readFileSync(new URL(file, folder), "utf8"));
 
 /** The parts of a Supabase database that the migration relies on. */
 const supabaseShim = `
@@ -55,12 +55,13 @@ const join = (
   change: Partial<typeof example> = {},
   forOther = false,
   name = `Worker ${who.slice(-2)}`,
+  nameInLetter = true,
 ) => {
   const c = { ...example, ...change };
   return as<string>(
     who,
-    "select join_group($1, $2, $3, true, $4, $5, $6, $7, $8) as value",
-    [code, name, forOther, c.joinedOn, c.basicPaisa, c.grossPaisa, c.unpaidMonths, c.isPermanent],
+    "select join_group($1, $2, $3, $4, $5, $6, $7, $8, $9) as value",
+    [code, name, forOther, nameInLetter, c.joinedOn, c.basicPaisa, c.grossPaisa, c.unpaidMonths, c.isPermanent],
   );
 };
 const confirm = (who: string, member: string) => as(who, "select confirm_member($1) as value", [member]);
@@ -68,7 +69,7 @@ const confirm = (who: string, member: string) => as(who, "select confirm_member(
 beforeEach(async () => {
   db = new PGlite();
   await db.exec(supabaseShim);
-  await db.exec(migration);
+  for (const migration of migrations) await db.exec(migration);
   const ids = [REP, OUTSIDER, ADMIN, ...Array.from({ length: 8 }, (_, i) => worker(i))];
   for (const id of ids) await db.query("insert into auth.users values ($1)", [id]);
   await db.query("insert into admins values ($1)", [ADMIN]);
@@ -181,6 +182,49 @@ describe("confirming", () => {
     expect((await view(worker(0), group)).verifiedTotal).toBeNull();
     await verify(4);
     expect((await view(worker(0), group)).verifiedTotal?.section20).toBe(30_000_000);
+  });
+});
+
+describe("the letter", () => {
+  type Total = { count: number; unpaid: number; section20: number; section26: number };
+  type Letter = {
+    verified: Total | null;
+    waiting: Total | null;
+    workers: { section20: number; named: { name: string } | null }[];
+  };
+  const letter = (who: string, group: string) =>
+    as<Letter>(who, "select letter_view($1) as value", [group]);
+
+  it("is only for the representative and admins", async () => {
+    const group = await createGroup(REP);
+    await join(worker(0), (await view(REP, group)).joinCode);
+    await expect(letter(worker(0), group)).rejects.toThrow("letter_not_allowed");
+    await expect(letter(OUTSIDER, group)).rejects.toThrow("letter_not_allowed");
+    await expect(letter(null as never, group)).rejects.toThrow(/permission denied/);
+    expect((await letter(ADMIN, group)).verified).toBeNull();
+  });
+
+  it("lists confirmed workers, keeps the rest apart and hides unnamed people", async () => {
+    const group = await createGroup(REP);
+    const code = (await view(REP, group)).joinCode;
+    await join(worker(0), code);
+    await join(worker(1), code, {}, false, "Hidden Person", false);
+    await join(worker(2), code);
+    const { members } = await view(REP, group);
+    const id = (name: string) => members.find((m) => m.name === name)!.id;
+    const [first, third] = [0, 2].map((n) => `Worker ${worker(n).slice(-2)}`);
+    await confirm(worker(1), id(first));
+    await confirm(worker(2), id(first));
+    await confirm(worker(0), id("Hidden Person"));
+    await confirm(worker(2), id("Hidden Person"));
+    await confirm(worker(0), id(third));
+
+    const seen = await letter(REP, group);
+    expect(seen.verified).toEqual({ count: 2, unpaid: 5_600_000, section20: 12_000_000, section26: 16_800_000 });
+    expect(seen.waiting).toEqual({ count: 1, unpaid: 2_800_000, section20: 6_000_000, section26: 8_400_000 });
+    expect(seen.workers.map((w) => w.named?.name ?? null).sort()).toEqual([first, null].sort());
+    expect(JSON.stringify(seen)).not.toContain("Hidden Person");
+    expect(JSON.stringify(seen)).not.toContain(third);
   });
 });
 

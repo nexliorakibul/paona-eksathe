@@ -46,10 +46,24 @@ export type GroupView = GroupSummary & {
   members: Member[];
 };
 
+export type LetterTotal = Totals & { count: number; unpaid: number };
+export type LetterWorker = Totals & {
+  id: string;
+  isPermanent: boolean;
+  /** Missing when the worker did not agree to be named in the letter. */
+  named: { name: string; joinedOn: string; basicPaisa: number; unpaidMonths: number } | null;
+};
+export type LetterView = GroupSummary & {
+  verified: LetterTotal | null;
+  waiting: LetterTotal | null;
+  workers: LetterWorker[];
+};
+
 export const CONFIRMATIONS_NEEDED = 2;
 
 export const listGroups = () => call<GroupSummary[]>("my_groups");
 export const viewGroup = (id: string) => call<GroupView>("group_view", { group_id: id });
+export const viewLetter = (id: string) => call<LetterView>("letter_view", { group_id: id });
 export const previewGroup = (code: string) => call<GroupPreview | null>("preview_group", { code });
 export const confirmMember = (id: string) => call<null>("confirm_member", { member_id: id });
 export const deleteEntry = (id: string) => call<null>("delete_entry", { member_id: id });
@@ -90,6 +104,7 @@ const MESSAGES: Record<string, string> = {
   sign_in_failed: "এখন ঢোকা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
   wrong_password: "ইমেইল বা পাসওয়ার্ড মিলছে না।",
   not_allowed: "এই দল দেখার অনুমতি নেই। দলের লিংক দিয়ে আগে যোগ দিন।",
+  letter_not_allowed: "দাবিপত্র শুধু দলের প্রতিনিধি দেখতে পারেন।",
   group_not_found: "এই লিংকে কোনো দল পাওয়া যায়নি।",
   already_joined: "এই দলে আপনার নিজের তথ্য আগেই দেওয়া আছে।",
   own_entry: "নিজের লেখা তথ্য নিজে নিশ্চিত করা যায় না।",

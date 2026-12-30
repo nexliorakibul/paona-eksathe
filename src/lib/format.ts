@@ -4,11 +4,15 @@ export function toBanglaDigits(value: number | string): string {
   return String(value).replace(/\d/g, (digit) => BANGLA_DIGITS[Number(digit)]);
 }
 
-/** "৬০,০০০ টাকা", grouped in lakh and crore. Paisa are rounded to whole taka. */
-export function formatTaka(paisa: number): string {
-  const taka = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(paisa / 100);
-  return `${toBanglaDigits(taka)} টাকা`;
+/** "৬০,০০০", grouped in lakh and crore. Paisa are rounded to whole taka. */
+export function formatAmount(paisa: number): string {
+  return toBanglaDigits(
+    new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(paisa / 100),
+  );
 }
+
+/** "৬০,০০০ টাকা" */
+export const formatTaka = (paisa: number): string => `${formatAmount(paisa)} টাকা`;
 
 const MONTHS = [
   "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
@@ -20,6 +24,10 @@ export function formatDate(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
   return `${toBanglaDigits(day)} ${MONTHS[month - 1]} ${toBanglaDigits(year)}`;
 }
+
+/** Today's date in Bangladesh as "YYYY-MM-DD". */
+export const today = (): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
 /** Reads a number typed with Bangla or English digits, with or without commas. */
 export function parseNumber(text: string): number {
