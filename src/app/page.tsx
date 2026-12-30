@@ -1,17 +1,6 @@
 import Link from "next/link";
-import { DuesList } from "@/components/dues-list";
-import { CheckIcon, ChevronIcon } from "@/components/icons";
-import { calculateDues } from "@/lib/dues";
-import { formatTaka } from "@/lib/format";
-
-const example = calculateDues({
-  joinedOn: "2023-06-01",
-  closedOn: "2026-06-16",
-  basicPaisa: 800_000,
-  grossPaisa: 1_400_000,
-  unpaidMonths: 2,
-  isPermanent: true,
-});
+import { ChevronIcon } from "@/components/icons";
+import { QuickDues } from "@/components/quick-dues";
 
 const STEPS = [
   { title: "নিজের হিসাব দেখুন", text: "যোগ দেওয়ার তারিখ, বেতন আর কত মাস বাকি, এসব লিখলেই পাওনা দেখা যাবে।" },
@@ -38,67 +27,52 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <div className="wrap">
-          <div>
-            <h1>কারখানা বন্ধ? পাওনা বুঝে নিন, একসাথে দাবি করুন</h1>
-            <p className="lead">শ্রম আইনের ধারা ধরে হিসাব করুন, সহকর্মীদের নিয়ে একটাই দাবিপত্র বানান।</p>
-            <ul className="checks">
-              <li><CheckIcon /> লগইন, নাম বা ফোন নম্বর ছাড়াই হিসাব</li>
-              <li><CheckIcon /> প্রতিটি টাকার পাশে আইনের ধারা</li>
-              <li><CheckIcon /> বিনা খরচে</li>
-            </ul>
-            <div className="hero-actions">
-              <Link className="button light" href="/hisab">আমার হিসাব দেখি</Link>
-              <Link className="button ghost" href="/dol">সবাই মিলে দাবি করি</Link>
-            </div>
-          </div>
-          <div className="card example">
-            <p className="soft">বানানো উদাহরণ: ৩ বছরের চাকরি, মূল বেতন ৮,০০০ টাকা, ২ মাসের বেতন বাকি</p>
-            <p className="amount">{formatTaka(example.retrenchment.totalPaisa)}</p>
-            <DuesList dues={example.retrenchment} years={example.completedYears} section="ধারা ২০" notice="১ মাস" />
-          </div>
+        <div>
+          <h1>কারখানা বন্ধ হলে আপনার কত পাওনা, আইন ধরে হিসাব করুন</h1>
+          <p className="lead">
+            লগইন, নাম বা ফোন নম্বর লাগে না। হিসাব মিলে গেলে সহকর্মীদের নিয়ে একটাই দাবিপত্র বানাতে পারবেন।
+          </p>
+          <p><Link href="/dol">সবাই মিলে দাবি করি</Link></p>
         </div>
+        <QuickDues />
       </section>
 
-      <section className="stack">
-        <h2 className="title">তিন ধাপে দাবি</h2>
-        <ol className="how">
-          {STEPS.map(({ title, text }) => (
-            <li className="card" key={title}><h3>{title}</h3><p className="soft">{text}</p></li>
-          ))}
+      <section className="band">
+        <h2>তিন ধাপে দাবি</h2>
+        <ol className="ruled">
+          {STEPS.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
         </ol>
       </section>
 
-      <div className="split even">
-        <section className="stack">
-          <h2 className="title">কারখানা বন্ধের পর সময়সীমা</h2>
-          <dl className="list">
-            <div>
-              <dt>মালিককে লিখিত অভিযোগ <span className="soft">রেজিস্ট্রি ডাকে, ধারা ৩৩</span></dt>
-              <dd>৩০ দিন</dd>
-            </div>
-            <div>
-              <dt>মালিক সব পাওনা দেবেন <span className="soft">ধারা ৩০</span></dt>
-              <dd>৩০ কর্মদিবস</dd>
-            </div>
-            <div>
-              <dt>শ্রম আদালতে যাওয়া <span className="soft">বাকি বেতনের জন্য, ধারা ১৩২</span></dt>
-              <dd>১২ মাস</dd>
-            </div>
-          </dl>
-        </section>
-        <section className="stack">
-          <h2 className="title">যা জানতে চান</h2>
-          <div className="faq">
-            {QUESTIONS.map(({ ask, answer }) => (
-              <details className="more" key={ask}>
-                <summary><span className="main">{ask}</span><ChevronIcon /></summary>
-                <p>{answer}</p>
-              </details>
-            ))}
+      <section className="band">
+        <h2>কারখানা বন্ধের পর সময়সীমা</h2>
+        <dl className="ruled pairs">
+          <div>
+            <dt>মালিককে লিখিত অভিযোগ <span className="soft">রেজিস্ট্রি ডাকে, ধারা ৩৩</span></dt>
+            <dd>৩০ দিন</dd>
           </div>
-        </section>
-      </div>
+          <div>
+            <dt>মালিক সব পাওনা দেবেন <span className="soft">ধারা ৩০</span></dt>
+            <dd>৩০ কর্মদিবস</dd>
+          </div>
+          <div>
+            <dt>শ্রম আদালতে যাওয়া <span className="soft">বাকি বেতনের জন্য, ধারা ১৩২</span></dt>
+            <dd>১২ মাস</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="band">
+        <h2>যা জানতে চান</h2>
+        <div className="ruled">
+          {QUESTIONS.map(({ ask, answer }) => (
+            <details key={ask}>
+              <summary>{ask}<ChevronIcon /></summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </>
   );
 }
