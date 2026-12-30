@@ -175,7 +175,9 @@ p { text-wrap: pretty; }
   background: var(--surface); color: var(--ink); font: 500 1.0625rem/1.4 var(--font);
 }
 .field input:not([type="radio"]):focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
-.field input[aria-invalid="true"] { border: 2px solid var(--error); }
+.date { display: grid; grid-template-columns: 1fr 1.7fr 1.2fr; gap: var(--space-xs); margin-top: var(--space-xs); }
+.date select { min-width: 0; min-height: 54px; padding-inline: var(--space-sm); border: 1px solid var(--field-line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: 500 1.0625rem/1.4 var(--font); }
+.field [aria-invalid="true"] { border: 2px solid var(--error); }
 .error { margin-top: var(--space-xs); color: var(--error); font-weight: 500; }
 .keys { display: grid; gap: var(--space-sm); margin-top: var(--space-md); }
 .keys label {

@@ -36,7 +36,9 @@ export function StepForm({ title, steps, validate, onAnswer, onDone, submitLabel
   }
 
   const focusStep = (step: number) => () =>
-    formRef.current?.querySelector<HTMLInputElement>(`[name="${questions[step].field}"]`)?.focus();
+    formRef.current
+      ?.querySelector<HTMLElement>(`[name="${questions[step].field}"], [name^="${questions[step].field}-"]`)
+      ?.focus();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

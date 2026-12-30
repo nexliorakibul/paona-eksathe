@@ -17,7 +17,7 @@ export function formatAmount(paisa: number): string {
 /** "৬০,০০০ টাকা" */
 export const formatTaka = (paisa: number): string => `${formatAmount(paisa)} টাকা`;
 
-const MONTHS = [
+export const MONTHS = [
   "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
   "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
 ];
@@ -35,6 +35,12 @@ export const today = (): string =>
 /** Whole days from today to a date. Negative once it has passed. */
 export const daysUntil = (iso: string, from = today()): number =>
   Math.round((Date.parse(iso) - Date.parse(from)) / 86_400_000);
+
+/** Shows a number as it is typed: "14000" becomes "১৪,০০০", and "0.5" becomes "০.৫". */
+export function formatTyped(text: string): string {
+  const number = parseNumber(text);
+  return Number.isInteger(number) && !text.includes(".") ? formatAmount(number * 100) : toBanglaDigits(text);
+}
 
 /** Reads a number typed with Bangla or English digits, with or without commas. */
 export function parseNumber(text: string): number {

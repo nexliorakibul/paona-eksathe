@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { TextField, YesNoField } from "@/components/fields";
+import { DateField, TextField, YesNoField } from "@/components/fields";
 import { ChevronIcon } from "@/components/icons";
 import { SignOutBar } from "@/components/sign-out-bar";
-import { CHOOSE, focusFirstError, type FormErrors } from "@/lib/claim-form";
+import { CHOOSE, dateError, focusFirstError, readDate, type FormErrors } from "@/lib/claim-form";
 import { formatDate } from "@/lib/format";
 import { createGroup, errorMessage, listGroups, type GroupSummary } from "@/lib/groups";
 
@@ -26,7 +26,7 @@ export function Groups() {
     const form = event.currentTarget;
     const data = new FormData(form);
     const text = (field: string) => String(data.get(field) ?? "").trim();
-    const group = { factoryName: text("factoryName"), area: text("area"), closedOn: text("closedOn") };
+    const group = { factoryName: text("factoryName"), area: text("area"), closedOn: readDate(data, "closedOn") };
 
     const found: FormErrors = {};
     if (!data.get("epz")) found.epz = CHOOSE;
@@ -35,7 +35,7 @@ export function Groups() {
     }
     if (group.factoryName.length < 2) found.factoryName = "কারখানার নাম লিখুন";
     if (group.area.length < 2) found.area = "এলাকার নাম লিখুন, যেমন গাজীপুর";
-    if (!group.closedOn) found.closedOn = "কারখানা বন্ধ হওয়ার তারিখ দিন";
+    found.closedOn = dateError(group.closedOn, "কারখানা বন্ধ হওয়ার তারিখ দিন");
     setErrors(found);
     if (focusFirstError(form, found)) return;
 
@@ -79,7 +79,7 @@ export function Groups() {
           <YesNoField name="epz" legend="কারখানাটি কি EPZ-এর ভেতরে?" error={errors.epz} />
           <TextField name="factoryName" label="কারখানার নাম" maxLength={80} error={errors.factoryName} />
           <TextField name="area" label="কোন এলাকায়?" maxLength={60} error={errors.area} />
-          <TextField name="closedOn" type="date" label="কারখানা কবে বন্ধ হয়েছে?" error={errors.closedOn} />
+          <DateField name="closedOn" label="কারখানা কবে বন্ধ হয়েছে?" yearsBack={10} error={errors.closedOn} />
           {problem && <p className="error" role="alert">{problem}</p>}
           <button className="button primary" type="submit" disabled={busy}>
             {busy ? "খোলা হচ্ছে…" : "দল খুলুন"}

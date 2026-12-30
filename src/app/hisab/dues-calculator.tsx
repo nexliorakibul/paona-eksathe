@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type RefObject } from "react";
 import { joinedStep, wageSteps } from "@/components/claim-steps";
 import { DuesList } from "@/components/dues-list";
-import { TextField, YesNoField } from "@/components/fields";
+import { DateField, YesNoField } from "@/components/fields";
 import { ChevronIcon, PeopleIcon } from "@/components/icons";
 import { MoneyCard } from "@/components/money-card";
 import { StepForm, type Step } from "@/components/step-form";
@@ -25,7 +25,7 @@ const steps = (errors: FormErrors): Step[] => [
   {
     field: "closedOn",
     short: "কারখানা বন্ধের তারিখ",
-    question: <TextField name="closedOn" type="date" label="কারখানা কবে বন্ধ হয়েছে?" error={errors.closedOn} />,
+    question: <DateField name="closedOn" label="কারখানা কবে বন্ধ হয়েছে?" yearsBack={10} error={errors.closedOn} />,
   },
   ...wageSteps(errors),
 ];

@@ -56,6 +56,9 @@ function parseDate(iso: string): Date | null {
 
 const toIso = (date: Date) => date.toISOString().slice(0, 10);
 
+/** False for a date such as 2026-02-31. */
+export const isRealDate = (iso: string): boolean => parseDate(iso) !== null;
+
 /** Whole months between two dates. The last month counts only once its day is reached. */
 function completedMonths(from: Date, to: Date): number {
   const months =

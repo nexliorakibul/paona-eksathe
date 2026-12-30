@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { formatDate, formatTaka, parseNumber, formatDecimal, daysUntil } from "./format";
+import { daysUntil, formatDate, formatDecimal, formatTaka, formatTyped, parseNumber } from "./format";
 
 it("groups taka in lakh and crore with Bangla digits", () => {
   expect(formatTaka(6_000_000)).toBe("৬০,০০০ টাকা");
@@ -29,4 +29,13 @@ it("counts the days left until a date", () => {
   expect(daysUntil("2027-01-09", "2026-12-31")).toBe(9);
   expect(daysUntil("2026-12-31", "2026-12-31")).toBe(0);
   expect(daysUntil("2026-12-30", "2026-12-31")).toBe(-1);
+});
+
+it("tidies a number while it is typed", () => {
+  expect(formatTyped("8000")).toBe("৮,০০০");
+  expect(formatTyped("১,১৬,০০")).toBe("১১,৬০০");
+  expect(formatTyped("0.")).toBe("০.");
+  expect(formatTyped("0.5")).toBe("০.৫");
+  expect(formatTyped("")).toBe("");
+  expect(formatTyped("৮ হাজার")).toBe("৮ হাজার");
 });

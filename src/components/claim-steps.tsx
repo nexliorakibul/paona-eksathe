@@ -1,11 +1,11 @@
-import { TextField, YesNoField } from "@/components/fields";
+import { DateField, TextField, YesNoField } from "@/components/fields";
 import type { Step } from "@/components/step-form";
 import type { FormErrors } from "@/lib/claim-form";
 
 export const joinedStep = (errors: FormErrors): Step => ({
   field: "joinedOn",
-    short: "যোগ দেওয়ার তারিখ",
-  question: <TextField name="joinedOn" type="date" label="কবে যোগ দিয়েছিলেন?" error={errors.joinedOn} />,
+  short: "যোগ দেওয়ার তারিখ",
+  question: <DateField name="joinedOn" label="কবে যোগ দিয়েছিলেন?" yearsBack={50} error={errors.joinedOn} />,
 });
 
 /** The wage questions, shared by the calculator and the group form. */
