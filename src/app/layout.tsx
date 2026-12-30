@@ -22,6 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="bar">
           <div className="wrap">
             <Link className="brand" href="/">পাওনা একসাথে</Link>
+            <nav aria-label="প্রধান">
+              <Link href="/hisab">হিসাব</Link>
+              <Link href="/dol">আমার দল</Link>
+            </nav>
           </div>
         </header>
         <main id="main" className="wrap">{children}</main>

@@ -2,39 +2,16 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { DuesSlip } from "@/components/dues-slip";
-import {
-  calculateDeadlines,
-  calculateDues,
-  validate,
-  type Deadlines,
-  type Dues,
-  type DuesError,
-} from "@/lib/dues";
-import { formatDate, parseNumber, toBanglaDigits } from "@/lib/format";
+import { TextField, WageFields, YesNoField } from "@/components/fields";
+import { CHOOSE, focusFirstError, readClaim, type FormErrors } from "@/lib/claim-form";
+import { calculateDeadlines, calculateDues, type Deadlines, type Dues } from "@/lib/dues";
+import { formatDate, toBanglaDigits } from "@/lib/format";
 
-type Field = "epz" | "joinedOn" | "closedOn" | "basic" | "gross" | "unpaid" | "permanent";
-type Errors = Partial<Record<Field, string>>;
 type Outcome = { kind: "epz" } | { kind: "dues"; dues: Dues; deadlines: Deadlines };
 
-const MESSAGES: Record<DuesError, [Field, string]> = {
-  joined_required: ["joinedOn", "যোগ দেওয়ার তারিখ দিন"],
-  closed_required: ["closedOn", "কারখানা বন্ধ হওয়ার তারিখ দিন"],
-  closed_before_joined: ["closedOn", "বন্ধ হওয়ার তারিখ যোগ দেওয়ার পরে হতে হবে"],
-  service_too_long: ["joinedOn", "চাকরি ৫০ বছরের বেশি দেখাচ্ছে, তারিখটি দেখে নিন"],
-  basic_required: ["basic", "মূল বেতন সংখ্যায় লিখুন, যেমন ৮০০০"],
-  gross_required: ["gross", "মোট বেতন সংখ্যায় লিখুন, যেমন ১৪০০০"],
-  basic_above_gross: ["basic", "মূল বেতন মোট বেতনের চেয়ে বেশি হতে পারে না"],
-  unpaid_invalid: ["unpaid", "কত মাস বাকি, সংখ্যায় লিখুন। বাকি না থাকলে ০"],
-};
-
-const FIELD_ORDER: Field[] = [
-  "epz", "joinedOn", "closedOn", "basic", "gross", "unpaid", "permanent",
-];
-
 export function DuesCalculator() {
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<FormErrors>({});
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
 
   function showOutcome(next: Outcome) {
@@ -49,33 +26,15 @@ export function DuesCalculator() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const text = (field: Field) => String(data.get(field) ?? "");
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    if (data.get("epz") === "yes") return showOutcome({ kind: "epz" });
 
-    if (text("epz") === "yes") return showOutcome({ kind: "epz" });
-
-    const input = {
-      joinedOn: text("joinedOn"),
-      closedOn: text("closedOn"),
-      basicPaisa: Math.round(parseNumber(text("basic")) * 100),
-      grossPaisa: Math.round(parseNumber(text("gross")) * 100),
-      unpaidMonths: parseNumber(text("unpaid")),
-      isPermanent: text("permanent") === "yes",
-    };
-
-    const found: Errors = {};
-    if (!text("epz")) found.epz = "হ্যাঁ বা না বেছে নিন";
-    if (!text("permanent")) found.permanent = "হ্যাঁ বা না বেছে নিন";
-    for (const error of validate(input)) {
-      const [field, message] = MESSAGES[error];
-      found[field] ??= message;
-    }
-
-    const firstInvalid = FIELD_ORDER.find((field) => found[field]);
-    if (firstInvalid) {
+    const { input, errors: found } = readClaim(data);
+    if (!data.get("epz")) found.epz = CHOOSE;
+    if (focusFirstError(form, found)) {
       setErrors(found);
       setOutcome(null);
-      formRef.current?.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus();
       return;
     }
 
@@ -90,38 +49,18 @@ export function DuesCalculator() {
     <>
       {/* An old result must not sit beside changed answers. */}
       <form
-        ref={formRef}
         className="form"
         noValidate
         onSubmit={handleSubmit}
         onChange={() => setOutcome(null)}
       >
-        <Choice name="epz" legend="কারখানাটি কি EPZ-এর ভেতরে?" error={errors.epz} />
+        <YesNoField name="epz" legend="কারখানাটি কি EPZ-এর ভেতরে?" error={errors.epz} />
         <div className="pair">
-          <Text name="joinedOn" type="date" label="কবে যোগ দিয়েছিলেন?" error={errors.joinedOn} />
-          <Text name="closedOn" type="date" label="কারখানা কবে বন্ধ হয়েছে?" error={errors.closedOn} />
+          <TextField name="joinedOn" type="date" label="কবে যোগ দিয়েছিলেন?" error={errors.joinedOn} />
+          <TextField name="closedOn" type="date" label="কারখানা কবে বন্ধ হয়েছে?" error={errors.closedOn} />
         </div>
-        <div className="pair">
-          <Text
-            name="basic"
-            label="মাসের মূল বেতন (টাকা)"
-            hint="বেতনের স্লিপে “মূল” বা “Basic” লেখা থাকে। মহার্ঘ ভাতা থাকলে যোগ করুন।"
-            error={errors.basic}
-          />
-          <Text
-            name="gross"
-            label="মাসের মোট বেতন (টাকা)"
-            hint="বাড়িভাড়া, চিকিৎসা সব মিলিয়ে। ওভারটাইম বাদে।"
-            error={errors.gross}
-          />
-        </div>
-        <Text
-          name="unpaid"
-          label="কত মাসের বেতন বাকি?"
-          hint="আধা মাস হলে ০.৫ লিখুন। বাকি না থাকলে ০।"
-          error={errors.unpaid}
-        />
-        <Choice name="permanent" legend="আপনি কি স্থায়ী শ্রমিক ছিলেন?" error={errors.permanent} />
+        <WageFields errors={errors} />
+        <YesNoField name="permanent" legend="আপনি কি স্থায়ী শ্রমিক ছিলেন?" error={errors.permanent} />
         <button className="button primary" type="submit">হিসাব করুন</button>
       </form>
 
@@ -197,44 +136,5 @@ function Result({ dues, deadlines }: { dues: Dues; deadlines: Deadlines }) {
       </dl>
       <p>বিনা খরচে শ্রমিক হেল্পলাইন: <a href="tel:16357">১৬৩৫৭</a></p>
     </>
-  );
-}
-
-type FieldProps = { name: Field; error?: string };
-
-function Text({ name, label, hint, error, type = "text" }: FieldProps & {
-  label: string;
-  hint?: string;
-  type?: "text" | "date";
-}) {
-  const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(" ");
-  return (
-    <div className="field">
-      <label htmlFor={name}>{label}</label>
-      {hint && <p className="soft" id={`${name}-hint`}>{hint}</p>}
-      <input
-        id={name}
-        name={name}
-        type={type}
-        inputMode={type === "text" ? "decimal" : undefined}
-        autoComplete="off"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-      />
-      {error && <p className="error" id={`${name}-error`}>{error}</p>}
-    </div>
-  );
-}
-
-function Choice({ name, legend, error }: FieldProps & { legend: string }) {
-  return (
-    <fieldset className="field" aria-describedby={error ? `${name}-error` : undefined}>
-      <legend>{legend}</legend>
-      <div className="keys">
-        <label><input type="radio" name={name} value="yes" /> হ্যাঁ</label>
-        <label><input type="radio" name={name} value="no" /> না</label>
-      </div>
-      {error && <p className="error" id={`${name}-error`}>{error}</p>}
-    </fieldset>
   );
 }

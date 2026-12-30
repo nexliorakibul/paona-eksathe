@@ -49,12 +49,18 @@ const view = (who: string, group: string) =>
 const example = {
   joinedOn: "2023-06-01", basicPaisa: 800_000, grossPaisa: 1_400_000, unpaidMonths: 2, isPermanent: true,
 };
-const join = (who: string, code: string, change: Partial<typeof example> = {}, forOther = false) => {
+const join = (
+  who: string,
+  code: string,
+  change: Partial<typeof example> = {},
+  forOther = false,
+  name = `Worker ${who.slice(-2)}`,
+) => {
   const c = { ...example, ...change };
   return as<string>(
     who,
     "select join_group($1, $2, $3, true, $4, $5, $6, $7, $8) as value",
-    [code, `Worker ${who.slice(-2)}`, forOther, c.joinedOn, c.basicPaisa, c.grossPaisa, c.unpaidMonths, c.isPermanent],
+    [code, name, forOther, c.joinedOn, c.basicPaisa, c.grossPaisa, c.unpaidMonths, c.isPermanent],
   );
 };
 const confirm = (who: string, member: string) => as(who, "select confirm_member($1) as value", [member]);
@@ -191,7 +197,7 @@ it("works out the same dues as the TypeScript calculator", async () => {
   ];
   const group = await createGroup(REP);
   const code = (await view(REP, group)).joinCode;
-  for (const c of cases) await join(worker(0), code, c, true);
+  for (const [i, c] of cases.entries()) await join(worker(0), code, c, true, `Case ${i}`);
   const { members } = await view(REP, group);
   const expected = cases.map((c) => {
     const dues = calculateDues({ ...c, closedOn });
@@ -200,5 +206,7 @@ it("works out the same dues as the TypeScript calculator", async () => {
       section26: (dues.termination ?? dues.retrenchment).totalPaisa,
     };
   });
-  expect(members.map((m) => m.dues)).toEqual(expected);
+  // Matched by name: entries made in the same millisecond have no fixed order.
+  const actual = cases.map((_, i) => members.find((m) => m.name === `Case ${i}`)?.dues);
+  expect(actual).toEqual(expected);
 });

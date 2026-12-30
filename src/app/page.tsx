@@ -18,7 +18,10 @@ export default function Home() {
         <div>
           <h1>কারখানা বন্ধ? আপনার পাওনা কত, দেখুন</h1>
           <p className="lead">সাতটি প্রশ্নের উত্তর দিন। নাম বা ফোন নম্বর লাগবে না।</p>
-          <Link className="button primary" href="/hisab">আমার হিসাব দেখি</Link>
+          <div className="actions">
+            <Link className="button primary" href="/hisab">আমার হিসাব দেখি</Link>
+            <Link className="button" href="/dol">সবাই মিলে দাবি করি</Link>
+          </div>
         </div>
         <DuesSlip
           title="হিসাব দেখতে এমন হবে"
