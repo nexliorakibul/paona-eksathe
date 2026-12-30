@@ -4,6 +4,8 @@ When a garment factory in Bangladesh closes, its workers can work out what they 
 
 Built for the SEU CS SPARK 2026 Hackathon. **SDG 8, Target 8.8:** protect labour rights.
 
+**Live:** https://paona-eksathe.vercel.app (demo accounts are on its [docs page](https://paona-eksathe.vercel.app/docs))
+
 ## What it does
 
 - **Calculator** (`/hisab`): seven questions, no login. Shows unpaid wages, compensation and notice pay with the section of the law beside each, and the deadlines.
