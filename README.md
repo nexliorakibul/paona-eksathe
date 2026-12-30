@@ -86,7 +86,6 @@ npm run build
 | next, eslint-config-next | 16.5.3 | MIT |
 | react, react-dom | 19.3.1 | MIT |
 | @supabase/supabase-js | 2.121.0 | MIT |
-| tailwindcss, @tailwindcss/turbopack | 4.3.3 | MIT |
 | typescript | 5.9.3 | Apache-2.0 |
 | vitest | 5.1.2 | MIT |
 | @electric-sql/pglite | 0.6.4 | Apache-2.0 |
