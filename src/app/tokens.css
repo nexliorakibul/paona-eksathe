@@ -10,7 +10,11 @@
   --accent: #08694a;
   --accent-dark: #065239;
   --accent-soft: #e4f1eb;
-  --wait: #855600;
+  --deep: #063d2b;
+  --on-deep: #cfe6dc;
+  --mark: #7fd6ae;
+  --wait: #7a4f00;
+  --wait-soft: #fbf0d9;
   --error: #b3261e;
   --radius: 12px;
   --font: var(--font-hind), "Noto Sans Bengali", sans-serif;

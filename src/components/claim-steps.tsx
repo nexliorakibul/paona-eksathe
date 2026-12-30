@@ -4,6 +4,7 @@ import type { FormErrors } from "@/lib/claim-form";
 
 export const joinedStep = (errors: FormErrors): Step => ({
   field: "joinedOn",
+    short: "যোগ দেওয়ার তারিখ",
   question: <TextField name="joinedOn" type="date" label="কবে যোগ দিয়েছিলেন?" error={errors.joinedOn} />,
 });
 
@@ -11,6 +12,7 @@ export const joinedStep = (errors: FormErrors): Step => ({
 export const wageSteps = (errors: FormErrors): Step[] => [
   {
     field: "basic",
+    short: "মূল বেতন",
     question: (
       <TextField
         name="basic"
@@ -23,6 +25,7 @@ export const wageSteps = (errors: FormErrors): Step[] => [
   },
   {
     field: "gross",
+    short: "মোট বেতন",
     question: (
       <TextField
         name="gross"
@@ -35,6 +38,7 @@ export const wageSteps = (errors: FormErrors): Step[] => [
   },
   {
     field: "unpaid",
+    short: "বাকি মাস",
     question: (
       <TextField
         name="unpaid"
@@ -47,6 +51,7 @@ export const wageSteps = (errors: FormErrors): Step[] => [
   },
   {
     field: "permanent",
+    short: "স্থায়ী কি না",
     question: <YesNoField name="permanent" legend="স্থায়ী শ্রমিক ছিলেন?" error={errors.permanent} />,
   },
 ];

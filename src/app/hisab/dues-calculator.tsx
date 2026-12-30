@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { joinedStep, wageSteps } from "@/components/claim-steps";
 import { DuesList } from "@/components/dues-list";
 import { TextField, YesNoField } from "@/components/fields";
@@ -16,11 +16,13 @@ type Outcome = { kind: "epz" } | { kind: "dues"; dues: Dues; deadlines: Deadline
 const steps = (errors: FormErrors): Step[] => [
   {
     field: "epz",
+    short: "EPZ কি না",
     question: <YesNoField name="epz" legend="কারখানাটি কি EPZ-এর ভেতরে?" error={errors.epz} />,
   },
   joinedStep(errors),
   {
     field: "closedOn",
+    short: "কারখানা বন্ধের তারিখ",
     question: <TextField name="closedOn" type="date" label="কারখানা কবে বন্ধ হয়েছে?" error={errors.closedOn} />,
   },
   ...wageSteps(errors),
@@ -63,6 +65,7 @@ export function DuesCalculator() {
   return (
     <>
       <StepForm
+        title="আমার পাওনার হিসাব"
         steps={steps}
         validate={validate}
         onAnswer={stopForEpz}
@@ -74,39 +77,38 @@ export function DuesCalculator() {
       </StepForm>
 
       {outcome?.kind === "epz" && (
-        <div className="intro">
-          <h2 ref={resultRef} tabIndex={-1}>EPZ-এর জন্য আলাদা আইন</h2>
+        <div className="card narrow stack">
+          <h2 className="title" ref={resultRef} tabIndex={-1}>EPZ-এর জন্য আলাদা আইন</h2>
           <p>
             EPZ-এর কারখানায় বাংলাদেশ ইপিজেড শ্রম আইন চলে। এখানে হিসাব দেখালে ভুল হতে পারে।
             আপনার EPZ-এর BEPZA অফিসে যোগাযোগ করুন।
           </p>
+          <button className="button" type="button" onClick={() => setOutcome(null)}>উত্তর বদলান</button>
         </div>
       )}
       {outcome?.kind === "dues" && (
-        <>
-          <div className="sum">
-            <h2 ref={resultRef} tabIndex={-1}>আপনার আনুমানিক পাওনা, কমপক্ষে</h2>
-            <p className="amount">{formatTaka(outcome.dues.retrenchment.totalPaisa)}</p>
-            <p>কাজ না থাকায় ছাঁটাই ধরলে, ধারা ২০</p>
-          </div>
-          <Result dues={outcome.dues} deadlines={outcome.deadlines} />
-        </>
-      )}
-      {outcome && (
-        <div className="stack">
-          {outcome.kind === "dues" && (
-            <Link className="button primary" href="/dol">সহকর্মীদের সঙ্গে দাবি করি</Link>
-          )}
-          <button className="button" type="button" onClick={() => setOutcome(null)}>উত্তর বদলান</button>
-        </div>
+        <Result {...outcome} headingRef={resultRef} onEdit={() => setOutcome(null)} />
       )}
     </>
   );
 }
 
-function Result({ dues, deadlines }: { dues: Dues; deadlines: Deadlines }) {
+type ResultProps = {
+  dues: Dues;
+  deadlines: Deadlines;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onEdit: () => void;
+};
+
+function Result({ dues, deadlines, headingRef, onEdit }: ResultProps) {
   return (
-    <>
+    <div className="split">
+      <div>
+        <div className="sum">
+          <h2 ref={headingRef} tabIndex={-1}>আপনার আনুমানিক পাওনা, কমপক্ষে</h2>
+          <p className="amount">{formatTaka(dues.retrenchment.totalPaisa)}</p>
+          <p>কাজ না থাকায় ছাঁটাই ধরলে, ধারা ২০</p>
+        </div>
       <div className="stack">
         <DuesList dues={dues.retrenchment} years={dues.completedYears} section="ধারা ২০" notice="১ মাস" />
         {dues.termination ? (
@@ -133,6 +135,8 @@ function Result({ dues, deadlines }: { dues: Dues; deadlines: Deadlines }) {
         <p>জমা ছুটি, বোনাস ও প্রভিডেন্ট ফান্ডের টাকা এখানে ধরা হয়নি। সেগুলো আলাদা চাইবেন।</p>
       </div>
 
+      </div>
+      <aside>
       <section className="stack">
         <h2>আপনার সময়সীমা</h2>
         <dl className="list">
@@ -151,6 +155,11 @@ function Result({ dues, deadlines }: { dues: Dues; deadlines: Deadlines }) {
         </dl>
         <p>বিনা খরচে শ্রমিক হেল্পলাইন: <a href="tel:16357">১৬৩৫৭</a></p>
       </section>
-    </>
+      <div className="stack">
+        <Link className="button primary" href="/dol">সহকর্মীদের সঙ্গে দাবি করি</Link>
+        <button className="button" type="button" onClick={onEdit}>উত্তর বদলান</button>
+      </div>
+      </aside>
+    </div>
   );
 }

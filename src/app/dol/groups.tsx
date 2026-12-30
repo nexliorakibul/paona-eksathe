@@ -56,6 +56,7 @@ export function Groups() {
   return (
     <>
       <SignOutBar />
+      <div className={groups.length > 0 ? "split" : "narrow"}>
       {groups.length > 0 && (
         <section className="stack">
           <h2>আমার দল</h2>
@@ -73,6 +74,7 @@ export function Groups() {
       )}
       <section className="stack">
         <h2>নতুন দল খুলুন</h2>
+        <div className="card">
         <form className="form" noValidate onSubmit={handleSubmit}>
           <YesNoField name="epz" legend="কারখানাটি কি EPZ-এর ভেতরে?" error={errors.epz} />
           <TextField name="factoryName" label="কারখানার নাম" maxLength={80} error={errors.factoryName} />
@@ -83,7 +85,9 @@ export function Groups() {
             {busy ? "খোলা হচ্ছে…" : "দল খুলুন"}
           </button>
         </form>
+        </div>
       </section>
+      </div>
     </>
   );
 }

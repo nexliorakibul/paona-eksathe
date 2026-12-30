@@ -66,10 +66,12 @@ export function JoinForm({ code }: { code: string }) {
       ? []
       : [{
           field: "other",
+          short: "কার তথ্য",
           question: <YesNoField name="other" legend="আপনি কি অন্য কারও হয়ে লিখছেন?" error={errors.other} />,
         }]),
     {
       field: "name",
+      short: "নাম",
       question: (
         <TextField
           name="name"
@@ -84,6 +86,7 @@ export function JoinForm({ code }: { code: string }) {
     ...wageSteps(errors),
     {
       field: "letter",
+      short: "দাবিপত্রে নাম",
       question: (
         <YesNoField
           name="letter"
@@ -107,7 +110,7 @@ export function JoinForm({ code }: { code: string }) {
           </p>
         )}
       </div>
-      <StepForm steps={steps} validate={validate} onDone={join} submitLabel={busy ? "যোগ হচ্ছে…" : "দলে যোগ দিন"} busy={busy}>
+      <StepForm title="দলে যোগ দিন" steps={steps} validate={validate} onDone={join} submitLabel={busy ? "যোগ হচ্ছে…" : "দলে যোগ দিন"} busy={busy}>
         <p className="soft">অ্যাপে বেতনের তথ্য দেখবেন শুধু আপনি, দলের প্রতিনিধি আর অ্যাডমিন।</p>
         {problem && <p className="error" role="alert">{problem}</p>}
       </StepForm>

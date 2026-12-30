@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DemoNote } from "@/components/demo-note";
 import { SignOutBar } from "@/components/sign-out-bar";
+import { Stat } from "@/components/stat";
 import { formatAmount, formatDate, formatTaka, toBanglaDigits } from "@/lib/format";
 import { errorMessage, setExcluded, viewAdmin, type AdminView, type FlagReason } from "@/lib/groups";
 
@@ -47,22 +48,25 @@ export function AdminPage() {
   const { totals, areas, groups, flagged } = view;
   return (
     <>
-      <div className="intro">
+      <div className="page-head">
+        <div>
         {groups.length > 0 && groups.every((group) => group.isDemo) && <DemoNote />}
         <h1>অ্যাডমিন</h1>
+        </div>
         <SignOutBar onAdminPage />
       </div>
       {problem && <p className="error" role="alert">{problem}</p>}
 
-      <section className="sum" aria-labelledby="totals-title">
-        <h2 id="totals-title">সব দলের যাচাই করা পাওনা</h2>
-        <p className="amount">{formatTaka(totals.section20)}</p>
-        <p>কমপক্ষে, ধারা ২০ ধরে। ধারা ২৬ খাটলে {formatTaka(totals.section26)}।</p>
-        <p className="soft">
-          {toBanglaDigits(totals.groups)}টি দল, {toBanglaDigits(totals.members)} জন, তাঁদের মধ্যে{" "}
-          {toBanglaDigits(totals.verified)} জন যাচাই করা।
-        </p>
-      </section>
+      <dl className="stats">
+        <Stat label="যাচাই করা মোট পাওনা" value={formatTaka(totals.section20)} note="কমপক্ষে, ধারা ২০ ধরে" />
+        <Stat label="ধারা ২৬ খাটলে" value={formatTaka(totals.section26)} note="আগেরটির বদলে, যোগ করে নয়" />
+        <Stat label="দল" value={`${toBanglaDigits(totals.groups)}টি`} />
+        <Stat
+          label="শ্রমিক"
+          value={`${toBanglaDigits(totals.members)} জন`}
+          note={`${toBanglaDigits(totals.verified)} জন যাচাই করা`}
+        />
+      </dl>
 
       <section className="stack">
         <h2>যে তথ্য আবার দেখা দরকার</h2>
@@ -86,6 +90,25 @@ export function AdminPage() {
               >
                 {entry.excluded ? "ফিরিয়ে আনুন" : "হিসাব থেকে বাদ দিন"}
               </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="split">
+      <section className="stack">
+        <h2>সব দল</h2>
+        <ul className="list">
+          {groups.map((group) => (
+            <li key={group.id}>
+              <div className="main">
+                <Link href={`/dol/${group.id}`}>{group.factoryName}</Link>
+                <span className="soft">{group.area}, বন্ধ {formatDate(group.closedOn)}</span>
+                <span className="soft">
+                  {toBanglaDigits(group.members)} জনের মধ্যে {toBanglaDigits(group.verified)} জন যাচাই করা
+                </span>
+              </div>
+              <span className="end">{formatTaka(group.section20)}</span>
             </li>
           ))}
         </ul>
@@ -116,24 +139,7 @@ export function AdminPage() {
           </table>
         </div>
       </section>
-
-      <section className="stack">
-        <h2>সব দল</h2>
-        <ul className="list">
-          {groups.map((group) => (
-            <li key={group.id}>
-              <div className="main">
-                <Link href={`/dol/${group.id}`}>{group.factoryName}</Link>
-                <span className="soft">{group.area}, বন্ধ {formatDate(group.closedOn)}</span>
-                <span className="soft">
-                  {toBanglaDigits(group.members)} জনের মধ্যে {toBanglaDigits(group.verified)} জন যাচাই করা
-                </span>
-              </div>
-              <span className="end">{formatTaka(group.section20)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </div>
     </>
   );
 }

@@ -31,4 +31,6 @@ export const PeopleIcon = () => (
 
 export const ChevronIcon = () => <Icon className="chevron"><path d="M9 6l6 6l-6 6" /></Icon>;
 
+export const CheckIcon = () => <Icon className="check"><path d="M5 12l5 5l10 -10" /></Icon>;
+
 export const BackIcon = () => <Icon><path d="M5 12h14M5 12l6 6M5 12l6 -6" /></Icon>;

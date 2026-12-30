@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { ChevronIcon } from "@/components/icons";
 import { TextField } from "@/components/fields";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/demo";
 import { errorMessage, myAccount, signIn } from "@/lib/groups";
@@ -34,20 +35,16 @@ export function LoginForm() {
   return (
     <>
       {problem && <p className="error" role="alert">{problem}</p>}
+      <div className="split even">
       {demoPassword && (
         <section className="stack">
           <h2>ডেমো দেখুন</h2>
           <p>সব তথ্য বানানো। একটি ভূমিকা বেছে নিন।</p>
-          <div className="actions">
-            {DEMO_ACCOUNTS.map(({ email, label }) => (
-              <button
-                key={email}
-                className="button"
-                type="button"
-                disabled={busy}
-                onClick={() => enter(email, demoPassword)}
-              >
-                {label}
+          <div className="list">
+            {DEMO_ACCOUNTS.map(({ email, label, about }) => (
+              <button className="go" key={email} type="button" disabled={busy} onClick={() => enter(email, demoPassword)}>
+                <span className="main">{label} <span className="soft">{about}</span></span>
+                <ChevronIcon />
               </button>
             ))}
           </div>
@@ -55,7 +52,7 @@ export function LoginForm() {
       )}
       <section className="stack">
         <h2>পাসওয়ার্ড দিয়ে প্রবেশ</h2>
-        <form className="form" onSubmit={handleSubmit}>
+        <form className="form card" onSubmit={handleSubmit}>
           <TextField name="email" type="email" label="ইমেইল" />
           <TextField name="password" type="password" label="পাসওয়ার্ড" />
           <button className="button primary" type="submit" disabled={busy}>
@@ -63,6 +60,7 @@ export function LoginForm() {
           </button>
         </form>
       </section>
+      </div>
     </>
   );
 }

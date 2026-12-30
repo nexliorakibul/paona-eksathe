@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import Link from "next/link";
+import { SiteNav } from "@/components/site-nav";
 import "./globals.css";
 
 const hind = Hind_Siliguri({
@@ -22,15 +23,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="bar">
           <div className="wrap">
             <Link className="brand" href="/">পাওনা একসাথে</Link>
-            <nav aria-label="প্রধান">
-              <Link href="/hisab">হিসাব</Link>
-              <Link href="/dol">আমার দল</Link>
-            </nav>
+            <SiteNav />
           </div>
         </header>
         <main id="main" className="wrap">{children}</main>
         <footer className="foot">
           <div className="wrap">
+            <p><strong>পাওনা একসাথে</strong></p>
             <p>এটি আনুমানিক হিসাব, আইনি পরামর্শ নয়। দাবি জানানোর আগে শ্রমিক সংগঠন বা আইনজীবীকে দেখিয়ে নিন।</p>
             <p>
               সূত্র:{" "}

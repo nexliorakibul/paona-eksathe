@@ -1,14 +1,15 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { BackIcon } from "@/components/icons";
+import { BackIcon, CheckIcon } from "@/components/icons";
 import { focusFirstError, type FormErrors } from "@/lib/claim-form";
 import { toBanglaDigits } from "@/lib/format";
 
 /** `field` is the input's name, so an error can be traced to its question. */
-export type Step = { field: string; question: ReactNode };
+export type Step = { field: string; short: string; question: ReactNode };
 
 type Props = {
+  title: string;
   steps: (errors: FormErrors) => Step[];
   validate: (data: FormData) => FormErrors;
   /** Return true to stop after an answer that ends the form early. */
@@ -21,7 +22,7 @@ type Props = {
 };
 
 /** Asks one question at a time. Every input stays in the form, so going back keeps the answers. */
-export function StepForm({ steps, validate, onAnswer, onDone, submitLabel, busy, hidden, children }: Props) {
+export function StepForm({ title, steps, validate, onAnswer, onDone, submitLabel, busy, hidden, children }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const [current, setCurrent] = useState(0);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -63,7 +64,21 @@ export function StepForm({ steps, validate, onAnswer, onDone, submitLabel, busy,
   }
 
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit} hidden={hidden}>
+    <form className="step-form" ref={formRef} noValidate onSubmit={handleSubmit} hidden={hidden}>
+      <div className="questions">
+        <h2>{title}</h2>
+        <ol>
+          {questions.map(({ field, short }, index) => (
+            <li key={field} className={index < current ? "done" : undefined} aria-current={index === current ? "step" : undefined}>
+              <span className="dot">{index < current ? <CheckIcon /> : toBanglaDigits(index + 1)}</span>
+              {index < current ? (
+                <button type="button" onClick={() => { setErrors({}); show(index, focusStep(index)); }}>{short}</button>
+              ) : short}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="card">
       <div className="progress">
         {current > 0 ? (
           <button type="button" onClick={() => { setErrors({}); show(current - 1, focusStep(current - 1)); }}>
@@ -87,6 +102,7 @@ export function StepForm({ steps, validate, onAnswer, onDone, submitLabel, busy,
         <button className="button primary" type="submit" disabled={busy}>
           {current < last ? "পরের প্রশ্ন" : submitLabel}
         </button>
+      </div>
       </div>
     </form>
   );
