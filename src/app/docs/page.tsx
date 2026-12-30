@@ -110,7 +110,10 @@ export default function DocsPage() {
 
       <section>
         <h2>Run it yourself</h2>
-        <p>You need Node.js 24 and a free Supabase project.</p>
+        <p>
+          The code is on <a href="https://github.com/nexliorakibul/paona-eksathe">GitHub</a>. You need Node.js 24 and
+          a free Supabase project.
+        </p>
         <ol>
           <li>Turn on anonymous sign-ins in Supabase, under Authentication.</li>
           <li>Run the files in <code>supabase/migrations</code> in name order in the SQL editor.</li>
