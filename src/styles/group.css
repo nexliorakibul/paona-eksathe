@@ -1,0 +1,106 @@
+/* ---------- Everyone in the group is one block ---------- */
+.place { margin: 2px 0 12px; color: var(--ink-2); }
+.crowd { display: flex; gap: 3px; height: 44px; margin-top: 14px; }
+.crowd > * { flex: 1 1 0; display: grid; place-items: center; min-width: 0; border-radius: var(--r-cell); overflow: hidden; }
+.crowd > div { max-width: 33%; }
+.crowd .is-done { background: var(--green-700); color: #fff; }
+.crowd :is(.is-half, .is-open) { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--gold-line); color: var(--gold-text); }
+.crowd .is-done + :not(.is-done) { margin-inline-start: 5px; }
+.crowd.has-self .is-done:not(.is-self) { background: var(--green-200); color: var(--frame-deep); }
+.crowd div > span { display: none; }
+.crowd .vouched { display: grid; }
+.crowd .icon { width: 14px; height: 14px; stroke-width: 3.5; }
+.crowd.is-many { flex-wrap: wrap; height: auto; }
+.crowd.is-many > * { flex: none; width: 14px; height: 14px; }
+.crowd.is-many .is-done + :not(.is-done) { margin-inline-start: 0; }
+.crowd.is-bar { height: 14px; }
+.crowd-says { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; font-size: var(--t-label); line-height: 1.45; color: var(--ink-2); }
+.crowd-says .is-left { color: var(--gold-text); }
+.crowd-says span + span { text-align: end; }
+
+/* What the visitor is owed, inside the total of everyone */
+.own { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; margin: 0 var(--pad) 18px; padding-top: 14px; border-top: 1px solid var(--line-pale); }
+.own h2 { font-size: var(--t-body); font-weight: 500; }
+.own-sum { font-size: var(--t-section); font-weight: 700; white-space: nowrap; color: var(--frame); }
+.own-state { grid-column: 1 / -1; font-size: var(--t-label); color: var(--ink-2); }
+.own-state .icon { width: 18px; height: 18px; vertical-align: -4px; color: var(--green-700); }
+
+/* ---------- Those who are waiting: two places to fill ---------- */
+.waiting { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.waiting li { display: flex; flex-direction: column; min-width: 0; padding: 14px; border-radius: var(--r-panel); background: var(--gold-100); }
+.waiting h3 { overflow-wrap: anywhere; }
+.waiting h3 small, .who b small { font-size: var(--t-small); font-weight: 400; color: var(--ink-2); }
+.since { font-size: var(--t-label); color: var(--ink-2); }
+.waiting-sum { margin-top: 2px; }
+.waiting-sum small { font-size: var(--t-label); color: var(--ink-2); }
+.waiting-sum b { white-space: nowrap; }
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: auto; padding-top: 10px; font-size: var(--t-small); font-weight: 500; }
+.slots > span { display: grid; place-items: center; height: 44px; border: 1.5px dashed var(--gold-line); border-radius: var(--r-slot); color: var(--gold-text); }
+.slots > .is-filled { border: 0; background: var(--green-700); color: #fff; }
+.slots .is-filled .icon { stroke-width: 3; }
+.slots.has-button { display: flex; }
+.slots.has-button > :is(span, .btn) { flex: 1 1 0; height: 44px; }
+.slots.has-button > .btn { flex-grow: 2; min-height: 0; padding: 0 4px; border-radius: var(--r-slot); font-size: var(--t-body); white-space: nowrap; }
+.say { margin-top: 2px; font-size: var(--t-label); line-height: 1.45; }
+.waiting .is-mine { grid-column: 1 / -1; }
+.waiting-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+
+/* ---------- Those who are done take one line each ---------- */
+.people { margin-top: 6px; }
+.people li { display: flex; align-items: center; gap: 0 10px; min-height: 48px; padding: 4px 0; }
+.people li + li { border-top: 1px solid var(--line); }
+.vouched { display: inline-flex; gap: 2px; }
+.vouch .vouched .icon { width: 17px; height: 17px; padding: 2.5px; border-radius: 4px; background: var(--green-600); color: #fff; stroke-width: 3.5; }
+.vouch { flex: none; min-width: 36px; line-height: 0; }
+.who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.who > small { margin-inline-start: 4px; font-size: var(--t-small); color: var(--ink-2); white-space: nowrap; }
+.by-me { font-size: var(--t-label); font-weight: 500; color: var(--green-700); }
+.people li > .btn { min-width: 44px; margin-block: -4px; padding-inline: 8px; font-size: var(--t-label); }
+.people .part-sum { min-width: 68px; }
+.people.is-short { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.is-short .is-full { grid-column: 1 / -1; min-height: 56px; border-bottom: 1px solid var(--line); }
+.is-short li + li { border-top: 0; }
+.is-short .who > small { display: block; margin: 0; }
+.people-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0 8px; border-top: 1.5px solid var(--ink); border-bottom: 4px double var(--ink); font-weight: 600; }
+.people-total b { font-size: var(--t-strong); font-weight: 700; white-space: nowrap; }
+.address { overflow-wrap: anywhere; }
+
+@media (max-width: 959px) {
+  /* The block above already says how many are waiting */
+  .claim:has(.next) + .sheet .follows-next h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .claim:has(.next) + .sheet .follows-next .waiting { margin-top: 0; }
+}
+
+@media (min-width: 960px) {
+  .place { margin-bottom: 14px; }
+  .crowd { height: 64px; margin-top: 18px; }
+  .crowd .icon { width: 16px; height: 16px; }
+  .crowd > div { container-type: inline-size; }
+  .crowd small { display: none; }
+  /* The visitor's own block says so. The others are named only where the amount fits as well */
+  @container (min-width: 50px) {
+    .crowd .is-self > .vouched { display: none; }
+    .crowd .is-self > span { display: block; }
+  }
+  @container (min-width: 84px) {
+    .crowd div > .vouched { display: none; }
+    .crowd div > span { display: block; justify-self: stretch; align-self: end; min-width: 0; margin: 0 6px 9px 10px; line-height: 1.35; }
+    .crowd div > span b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .crowd small { display: block; font-size: var(--t-small); }
+  }
+  .crowd.is-many { height: auto; }
+  .crowd.is-many > * { width: 20px; height: 20px; }
+  .crowd.is-bar { height: 40px; }
+
+  .own { grid-area: 1 / 2; align-content: start; grid-template-columns: 1fr; margin: 0; padding: 0; border: 0; }
+  .own h2 { font-size: var(--t-strong); }
+  .own-sum { font-size: 1.75rem; line-height: 1.4; }
+  .own-state { font-size: var(--t-body); }
+
+  .people .part-sum { font-size: var(--t-strong); }
+}
+
+@media (min-width: 1200px) {
+  .waiting li { padding: 16px 18px; }
+  .people.is-short { grid-template-columns: repeat(3, 1fr); }
+}

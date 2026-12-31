@@ -1,0 +1,129 @@
+/* ---------- One question, and the help it needs ---------- */
+.is-asking .if-no-claim { display: flex; flex: 1; flex-direction: column; }
+.question-page { gap: 28px; }
+.sheet.question-page { padding-top: 6px; }
+.question h1 { margin-top: 2px; }
+.asking-for { margin: 4px 0 14px; padding: 10px 14px; border-radius: var(--r-panel); background: var(--claim); }
+.asking-for :is(small, b) { display: block; }
+.asking-for small { font-size: var(--t-label); color: var(--ink-2); }
+.hint { margin-top: 4px; color: var(--ink-2); }
+.answer { margin-top: 16px; }
+.box.is-big { height: 60px; }
+.box.is-big input { padding-inline: 16px; font-size: 1.5rem; font-weight: 700; }
+.box.is-big > span { padding-inline-end: 16px; font-size: var(--t-strong); }
+.stepper.is-big button { width: 64px; }
+.question .keys span { min-height: 64px; }
+.in-words { margin-top: 8px; font-weight: 500; color: var(--green-800); }
+.question .error { margin-top: 10px; }
+.go .btn { width: 100%; min-height: 52px; }
+.go:not(.dock) { margin-top: 14px; }
+.is-asking .dock { padding-bottom: 10px; }
+.privacy { display: flex; gap: 8px; margin-top: 14px; font-size: var(--t-label); color: var(--ink-2); }
+.privacy .icon { width: 18px; height: 18px; margin-top: 1px; }
+
+.helper { display: grid; align-content: start; gap: 28px; }
+.helper:empty { display: none; }
+.helper h2, .given h2 { font-size: var(--t-strong); }
+.helper section > p { margin-top: 4px; color: var(--ink-2); }
+.slip { margin-top: 10px; padding: 6px; border-radius: var(--r-panel); background: var(--green-50); }
+.slip div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 4px 12px; color: var(--ink-2); }
+.slip i { display: block; height: 8px; border-radius: var(--r-cell); background: var(--later); }
+.slip .is-it { border-radius: 9px; background: var(--gold-100); box-shadow: inset 0 0 0 2px var(--gold); font-weight: 600; color: var(--ink); }
+.slip .is-plus { font-weight: 500; color: var(--ink); }
+.so-far { display: none; }
+
+.answers { margin-top: 4px; }
+.question > .answers { max-width: 480px; }
+.answers div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 48px; }
+.answers dt { color: var(--ink-2); }
+.answers dd:nth-child(2) { font-weight: 600; text-align: end; }
+.answers .link { justify-content: end; min-width: 44px; margin-block: 0; font-weight: 500; }
+
+/* ---------- A date in three taps ---------- */
+.date { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.date-part { display: contents; }
+.date-head { grid-row: 1; padding: 8px 12px; border-radius: var(--r-control); background: var(--green-50); line-height: 1.45; text-align: start; }
+.date-head small { display: block; font-size: var(--t-small); color: var(--ink-2); }
+.date-head b { font-size: var(--t-body); font-weight: 500; white-space: nowrap; }
+.is-filled .date-head { background: var(--green-100); }
+.is-filled .date-head b { font-size: var(--t-strong); font-weight: 600; }
+.is-open .date-head { background: var(--paper); box-shadow: inset 0 0 0 2px var(--gold); }
+.tiles { display: none; grid-column: 1 / -1; grid-row: 2; margin-top: 10px; }
+.is-open .tiles { display: block; }
+.tiles:focus:not(:focus-visible) { outline: none; }
+.tiles > p { margin-bottom: 10px; font-weight: 600; }
+.tile-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tile-grid.is-month { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tile-grid.is-day { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tile { min-height: 46px; border-radius: 8px; background: var(--green-50); font-weight: 500; line-height: 1.3; }
+.tile.is-way { background: none; box-shadow: inset 0 0 0 1.5px var(--later); font-size: var(--t-label); color: var(--green-700); }
+.tile[aria-pressed="true"] { background: var(--green-700); font-weight: 600; color: #fff; }
+.date-said { display: none; }
+@media (hover: hover) {
+  .tile:hover:not([aria-pressed="true"]) { background: var(--green-100); }
+}
+
+/* ---------- Result ---------- */
+.notes { display: grid; gap: 10px; margin-top: 8px; color: var(--ink-2); }
+
+/* ---------- A page with one thing to say ---------- */
+.message { display: grid; justify-items: start; gap: 8px; max-width: 30rem; padding-top: 12px; }
+.message > div { color: var(--ink-2); }
+.message .btn { margin-top: 12px; }
+
+@media (max-width: 359px) {
+  .tile-grid { gap: 4px; }
+}
+
+@media (max-width: 959px) {
+  .helper.is-aside { display: none; }
+}
+/* The button of a date question is fixed at the bottom, but not in a low window */
+@media (max-width: 959px) and (min-height: 481px) {
+  .shell:has(.question-page.is-date) .foot { padding-bottom: calc(var(--dock) + 8px); }
+}
+
+@media (min-width: 960px) {
+  .sheet.question-page, .is-asking .foot { --end: var(--pad); }
+  .sheet.question-page { grid-template-columns: minmax(0, 1fr) 292px; grid-template-rows: 1fr; gap: 0 32px; padding-top: 34px; }
+  .question { max-width: 480px; }
+  .question h1 { font-size: 1.75rem; }
+  .given { display: none; }
+  .helper { grid-area: 1 / 2; margin: -34px calc(var(--pad) * -1) -32px 0; padding: 48px var(--pad) 32px 28px; background: var(--green-50); }
+  .helper .slip { background: var(--paper); }
+
+  .so-far { display: block; }
+  .so-far-sum { font-size: 1.75rem; font-weight: 700; line-height: 1.4; color: var(--frame) !important; }
+  .so-far-sum small { font-size: var(--t-label); font-weight: 400; color: var(--ink-2); }
+  .so-far .strip { height: 28px; margin-top: 10px; }
+  .so-far dl { margin-top: 8px; }
+  .so-far dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; }
+  .so-far dl div + div { border-top: 1px solid var(--line); }
+  .so-far .key { margin-inline-end: 6px; }
+  .so-far dd { text-align: end; }
+
+  .sheet.question-page.is-date { grid-template-columns: minmax(0, 1fr); }
+  .is-date .question { max-width: 940px; }
+  .is-date .hint { max-width: 40rem; }
+  .date { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr) minmax(0, 8fr); gap: 4px 32px; }
+  .date-part { display: block; }
+  .date-head { display: none; }
+  .tiles, .is-open .tiles { display: block; margin-top: 8px; }
+  .tile-grid.is-day { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .date-said { display: block; grid-column: 1 / -1; min-height: 1.5em; margin-top: 12px; font-size: var(--t-section); font-weight: 600; }
+  .is-date .go { max-width: 320px; }
+  .message { padding-top: 24px; }
+}
+
+@media (min-width: 1200px) {
+  .sheet.question-page { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: 56px; }
+  .helper { padding-inline-start: 48px; }
+  .helper > * { max-width: 460px; }
+}
+
+/* High contrast mode draws no shadows and no backgrounds, so edges and choices need their own */
+@media (forced-colors: active) {
+  .box, .btn, .tile, .date-head, .keys span { border: 1px solid; }
+  .box:focus-within { outline: 3px solid; outline-offset: 2px; }
+  .tile[aria-pressed="true"], .keys :checked + span { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}

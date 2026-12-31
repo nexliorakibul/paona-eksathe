@@ -1,0 +1,103 @@
+/* Paona Eksathe: a claim in progress.
+
+   Three rules hold the design together.
+   1. Three layers. Dark says where the claim is, pale says how much and by when, white is the work.
+   2. Colour is time. Green is done, marigold is open now, grey is later, red is over.
+   3. Progress is counted, never guessed. A tick is a day, a block is a month or a year,
+      a cell is a question or a person. */
+
+:root {
+  /* Green: the brand, and what is done */
+  --frame: #0a4434;
+  --frame-deep: #06342a;
+  --green-800: #0b5a42;
+  --green-700: #0b6b4d;
+  --green-600: #14875f;
+  --green-500: #3cb688;
+  --green-300: #8fe0bc;
+  --green-200: #a6dec5;
+  --green-100: #dff2e8;
+  --green-50: #f0f7f3;
+  --claim: #e4f3eb;
+
+  /* Marigold: open now */
+  --gold: #ffc23d;
+  --gold-press: #f3b224;
+  --gold-tick: #eaa21a;
+  --gold-line: #b97a00;
+  --gold-gone: #dcc48a;
+  --gold-100: #fff4d6;
+  --gold-text: #8f4e00;
+
+  /* Red: over, or cannot be undone */
+  --red: #b3261e;
+  --red-press: #8f1d17;
+  --red-50: #fdf1f0;
+
+  /* Neutrals */
+  --ink: #11201a;
+  --ink-2: #465950;
+  --later: #cddad3;
+  --line: #dfe8e3;
+  --line-pale: #c5ddd1;
+  --line-strong: #7d9187;
+  --paper: #fff;
+  --demo: #c3f0da;
+
+  /* On the dark frame */
+  --on-frame: #fff;
+  --on-frame-2: #b9dccb;
+  --frame-line: rgb(255 255 255 / 16%);
+  --frame-later: rgb(255 255 255 / 24%);
+  --frame-hover: rgb(255 255 255 / 10%);
+
+  /* Type. Digits come from their own file, see layout.tsx */
+  --font: var(--font-digits), var(--font-hind), "Noto Sans Bengali", sans-serif;
+  --t-small: 0.8125rem;
+  --t-label: 0.875rem;
+  --t-body: 0.9375rem;
+  --t-strong: 1rem;
+  --t-section: 1.125rem;
+  --t-title: 1.375rem;
+  --t-amount: 2.375rem;
+
+  /* Shape and measure. Spacing runs in steps of 4 pixels */
+  --r-cell: 3px;
+  --r-slot: 6px;
+  --r-control: 10px;
+  --r-panel: 14px;
+  --r-sheet: 22px;
+  --pad: 16px;
+  --end: var(--pad);
+  --tabs: 60px;
+  --dock: 68px;
+}
+
+@media (min-width: 600px) {
+  :root { --pad: max(24px, calc(50vw - 340px)); }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --rail: 244px;
+    --side: 284px;
+    --gap: 36px;
+    --pad: 28px;
+    --t-title: 1.625rem;
+    --t-amount: 2.5rem;
+    --r-sheet: 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root { --rail: 288px; --side: 320px; --gap: 56px; --pad: 40px; }
+}
+
+@media (min-width: 1360px) {
+  :root { --side: 344px; --gap: 72px; --pad: 56px; }
+}
+
+/* On a very wide screen the work keeps a readable width and stays beside the rail */
+@media (min-width: 1600px) {
+  :root { --side: 400px; --gap: 88px; --pad: 72px; --end: max(var(--pad), calc(100% - 1440px)); }
+}
