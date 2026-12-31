@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateDeadlines, calculateDues, validate, type DuesInput } from "./dues";
+import { calculateDeadlines, calculateDues, isDate, validate, type DuesInput } from "./dues";
 
 const taka = (amount: number) => amount * 100;
 
@@ -70,6 +70,8 @@ describe("calculateDues", () => {
     expect(flag("2023-06-01")).toBe(false);
     expect(flag("2023-10-01")).toBe(true);
     expect(flag("2014-06-01")).toBe(true);
+    // Ten years and nine days: the 45-day rate starts here.
+    expect(flag("2016-12-01")).toBe(true);
   });
 });
 
@@ -82,12 +84,24 @@ describe("validate", () => {
     [{ closedOn: "2020-01-01" }, "closed_before_joined"],
     [{ joinedOn: "1960-01-01" }, "service_too_long"],
     [{ basicPaisa: 0 }, "basic_required"],
+    [{ basicPaisa: taka(1_000_001) }, "basic_too_high"],
     [{ grossPaisa: Number.NaN }, "gross_required"],
+    [{ grossPaisa: taka(1_000_001) }, "gross_too_high"],
     [{ basicPaisa: taka(20_000) }, "basic_above_gross"],
     [{ unpaidMonths: -1 }, "unpaid_invalid"],
     [{ unpaidMonths: Number.NaN }, "unpaid_invalid"],
   ] as const)("rejects %o", (change, error) => {
     expect(validate({ ...example, ...change })).toEqual([error]);
+  });
+});
+
+describe("isDate", () => {
+  it("knows the length of every month", () => {
+    expect(isDate("2026-11-30")).toBe(true);
+    expect(isDate("2026-11-31")).toBe(false);
+    expect(isDate("2024-02-29")).toBe(true);
+    expect(isDate("2026-02-29")).toBe(false);
+    expect(isDate("")).toBe(false);
   });
 });
 

@@ -39,13 +39,17 @@ export type DuesError =
   | "closed_before_joined"
   | "service_too_long"
   | "basic_required"
+  | "basic_too_high"
   | "gross_required"
+  | "gross_too_high"
   | "basic_above_gross"
   | "unpaid_invalid";
 
 const DAY_MS = 86_400_000;
 const MAX_YEARS = 50;
 const MAX_UNPAID_MONTHS = 60;
+/** Ten lakh taka a month. The database takes no more either. */
+const MAX_WAGE_PAISA = 100_000_000;
 
 function parseDate(iso: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
@@ -54,10 +58,10 @@ function parseDate(iso: string): Date | null {
   return !Number.isNaN(date.getTime()) && toIso(date) === iso ? date : null;
 }
 
-const toIso = (date: Date) => date.toISOString().slice(0, 10);
+/** "2026-11-31" looks like a date but is none. */
+export const isDate = (iso: string): boolean => parseDate(iso) !== null;
 
-/** False for a date such as 2026-02-31. */
-export const isRealDate = (iso: string): boolean => parseDate(iso) !== null;
+const toIso = (date: Date) => date.toISOString().slice(0, 10);
 
 /** Whole months between two dates. The last month counts only once its day is reached. */
 function completedMonths(from: Date, to: Date): number {
@@ -65,6 +69,11 @@ function completedMonths(from: Date, to: Date): number {
     (to.getUTCFullYear() - from.getUTCFullYear()) * 12 +
     (to.getUTCMonth() - from.getUTCMonth());
   return to.getUTCDate() < from.getUTCDate() ? months - 1 : months;
+}
+
+function wageError(paisa: number): "required" | "too_high" | null {
+  if (!Number.isSafeInteger(paisa) || paisa <= 0) return "required";
+  return paisa > MAX_WAGE_PAISA ? "too_high" : null;
 }
 
 export function validate(input: DuesInput): DuesError[] {
@@ -79,16 +88,11 @@ export function validate(input: DuesInput): DuesError[] {
     else if (completedMonths(joined, closed) > MAX_YEARS * 12) errors.push("service_too_long");
   }
 
-  const validMoney = (value: number) => Number.isSafeInteger(value) && value > 0;
-  if (!validMoney(input.basicPaisa)) errors.push("basic_required");
-  if (!validMoney(input.grossPaisa)) errors.push("gross_required");
-  if (
-    validMoney(input.basicPaisa) &&
-    validMoney(input.grossPaisa) &&
-    input.basicPaisa > input.grossPaisa
-  ) {
-    errors.push("basic_above_gross");
-  }
+  const basic = wageError(input.basicPaisa);
+  const gross = wageError(input.grossPaisa);
+  if (basic) errors.push(`basic_${basic}`);
+  if (gross) errors.push(`gross_${gross}`);
+  if (!basic && !gross && input.basicPaisa > input.grossPaisa) errors.push("basic_above_gross");
 
   if (!(input.unpaidMonths >= 0 && input.unpaidMonths <= MAX_UNPAID_MONTHS)) {
     errors.push("unpaid_invalid");
@@ -120,7 +124,7 @@ export function calculateDues(input: DuesInput): Dues {
     termination: input.isPermanent ? breakdown(input.basicPaisa * 4) : null,
     // Section 2(10): a part-year over six months counts, and the rate rises to
     // 45 days after ten years.
-    gratuityMayBeHigher: months > 120 || (months >= 6 && months % 12 >= 6),
+    gratuityMayBeHigher: months >= 120 || (months >= 6 && months % 12 >= 6),
   };
 }
 
