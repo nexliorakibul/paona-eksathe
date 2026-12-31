@@ -1,4 +1,4 @@
-import { DemoNote } from "@/components/demo-note";
+import { DEMO_NOTE } from "@/components/shell";
 import { formatAmount, formatDate, formatDecimal, formatTaka, toBanglaDigits } from "@/lib/format";
 import type { LetterTotal, LetterView } from "@/lib/groups";
 
@@ -16,7 +16,7 @@ export function Letter({ letter, total, date }: Props) {
 
   return (
     <article className="letter" aria-label="দাবিপত্র">
-      {letter.isDemo && <DemoNote />}
+      {letter.isDemo && <p className="letter-demo">{DEMO_NOTE}</p>}
       <p>তারিখ: {formatDate(date)}</p>
       <address>
         বরাবর
@@ -36,8 +36,8 @@ export function Letter({ letter, total, date }: Props) {
         আমরা {factoryName}, {area}-এর শ্রমিক। কারখানাটি {formatDate(closedOn)} তারিখে বন্ধ হয়েছে। আমাদের
         হিসাবে নিচের পাওনা এখনো বাকি আছে।
       </p>
-      <table className="sums">
-        <caption>{count} জন শ্রমিকের মোট পাওনা</caption>
+      <table className="letter-sums">
+        <caption>{count} জন শ্রমিকের আনুমানিক পাওনা, কমপক্ষে</caption>
         <tbody>
           <tr>
             <th scope="row">বাকি মজুরি (ধারা ১২৩)</th>
@@ -54,14 +54,15 @@ export function Letter({ letter, total, date }: Props) {
         </tbody>
       </table>
       <p>
-        ধারা ২০ ও ২৬-এর অঙ্ক দুটি বিকল্প, যোগ করার নয়। তালিকার প্রত্যেকের তথ্য অন্তত দুজন সহকর্মী নিশ্চিত
-        করেছেন। হিসাবটি শ্রমিকদের দেওয়া তথ্যে করা এবং আনুমানিক। কারখানার নথি দেখে সঠিক অঙ্ক ঠিক করার
-        অনুরোধ করছি।
+        ধারা ২০ ও ২৬-এর অঙ্ক দুটি বিকল্প, যোগ করার নয়। লিখিত নোটিশ দেওয়া হয়নি ধরে দুটি অঙ্কই করা হয়েছে।
+        তালিকার প্রত্যেককে অন্তত দুজন সহকর্মী চেনেন বলে নিশ্চিত করেছেন। হিসাবটি শ্রমিকদের দেওয়া তথ্যে করা
+        এবং আনুমানিক। কারও জমা ছুটি, ওভারটাইম, বোনাস বা প্রভিডেন্ট ফান্ডের পাওনা থাকলে তা এতে ধরা হয়নি।
+        কারখানার নথি দেখে সঠিক অঙ্ক ঠিক করার অনুরোধ করছি।
       </p>
       {waiting && (
         <p>
-          আরও {toBanglaDigits(waiting.count)} জনের তথ্য যাচাই হয়নি। তাঁদের আনুমানিক পাওনা কমপক্ষে{" "}
-          {formatTaka(waiting.section20)}। এই টাকা ওপরের মোটে ধরা হয়নি।
+          আরও {toBanglaDigits(waiting.count)} জনকে দুজন সহকর্মী এখনো নিশ্চিত করেননি।{" "}
+          {waiting.count === 1 ? "তাঁর" : "তাঁদের"} আনুমানিক পাওনা কমপক্ষে {formatTaka(waiting.section20)}। এই টাকা ওপরের মোট অঙ্কে ধরা হয়নি।
         </p>
       )}
       <p>আমাদের অনুরোধ:</p>
@@ -78,9 +79,9 @@ export function Letter({ letter, total, date }: Props) {
         <p className="blank">মোবাইল</p>
       </div>
 
-      <section className="annex" aria-labelledby="annex-title">
+      <section className="annex">
         <h2 id="annex-title">সংযুক্তি: শ্রমিকদের তালিকা</h2>
-        <p className="soft swipe no-print">তালিকা পাশে টানলে বাকি ঘর দেখা যাবে।</p>
+        <p className="swipe">তালিকা পাশে টানলে বাকি ঘর দেখা যাবে।</p>
         <div className="scroll" role="region" aria-labelledby="annex-title" tabIndex={0}>
           <table className="workers">
             <thead>
