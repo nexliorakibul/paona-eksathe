@@ -1,24 +1,27 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { validate, type DuesInput } from "./dues";
+import { CLAIM_KEY } from "./first-look";
 
-/** The last calculation, kept in this browser only so the home page can show it again. */
-const KEY = "paona-claim";
 const listeners = new Set<() => void>();
+
+/** What this phone did not store, because it is full or blocks storage. It lasts until the page is closed. */
+let unsaved: string | null = null;
 
 function read(): string | null {
   try {
-    return localStorage.getItem(KEY);
+    return unsaved ?? localStorage.getItem(CLAIM_KEY);
   } catch {
-    return null; // Some browsers block storage in private windows.
+    return unsaved;
   }
 }
 
 function write(text: string | null) {
+  unsaved = null;
   try {
-    if (text === null) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, text);
+    if (text === null) localStorage.removeItem(CLAIM_KEY);
+    else localStorage.setItem(CLAIM_KEY, text);
   } catch {
-    // Without storage the home page keeps showing the example.
+    unsaved = text;
   }
   listeners.forEach((listener) => listener());
 }
@@ -45,4 +48,8 @@ function subscribe(listener: () => void) {
   };
 }
 
-export const useSavedClaim = () => parseClaim(useSyncExternalStore(subscribe, read, () => null));
+export function useSavedClaim(): DuesInput | null {
+  const text = useSyncExternalStore(subscribe, read, () => null);
+  useEffect(() => { delete document.documentElement.dataset.claim; }, []);
+  return useMemo(() => parseClaim(text), [text]);
+}
