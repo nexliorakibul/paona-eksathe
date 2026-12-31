@@ -21,7 +21,7 @@ it("rejects anything that is not a number", () => {
 });
 
 it("keeps the decimal point apart from the digit before it", () => {
-  expect(formatDecimal(2.5)).toBe("২\u2009.৫");
+  expect(formatDecimal(2.5)).toBe("২\u200a.৫");
   expect(formatDecimal(2)).toBe("২");
 });
 
