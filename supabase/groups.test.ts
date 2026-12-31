@@ -76,7 +76,8 @@ beforeEach(async () => {
   await db.query("insert into accounts values ($1, true, false), ($2, true, true), ($3, false, true)", [
     ADMIN, DEMO_ADMIN, DEMO_REP,
   ]);
-});
+  // Starting Postgres can take over ten seconds on a slow computer.
+}, 60_000);
 
 describe("access", () => {
   it("blocks people who are not signed in", async () => {
