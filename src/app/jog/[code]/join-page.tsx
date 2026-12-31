@@ -135,17 +135,21 @@ function JoinQuestions({ code, group, onJoined }: { code: string; group: GroupPr
         forSomeoneElse,
         claim: input,
       });
-      // Most people arrive by link and never open the calculator, so the home page learns their total here.
-      if (!forSomeoneElse) saveClaim(input);
-      // Together, so the emptied questions are not seen while the group page is on its way.
-      startTransition(() => {
-        router.push(`/dol/${id}`);
-        onJoined();
-      });
     } catch (error) {
-      setProblem(errorMessage(error));
-      setIsBusy(false);
+      // An earlier try may have arrived although its answer got lost. Then her entry is in the group already.
+      if (!(error instanceof Error && error.message === "already_joined")) {
+        setProblem(errorMessage(error));
+        setIsBusy(false);
+        return;
+      }
     }
+    // Most people arrive by link and never open the calculator, so the home page learns their total here.
+    if (!forSomeoneElse) saveClaim(input);
+    // Together, so the emptied questions are not seen while the group page is on its way.
+    startTransition(() => {
+      router.push(`/dol/${id}`);
+      onJoined();
+    });
   }
 
   const asking = useQuestions({

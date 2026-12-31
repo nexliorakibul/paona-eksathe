@@ -7,13 +7,14 @@ import { NextStepUp } from "@/components/next-up";
 import { Shell } from "@/components/shell";
 import { calculateDues, type DuesInput } from "@/lib/dues";
 import { formatAmount, formatTaka } from "@/lib/format";
-import { selfIn, type NextStep, type Progress } from "@/lib/journey";
+import type { GroupView } from "@/lib/groups";
+import { selfIn, type NextStep } from "@/lib/journey";
 import { claimParts, type ClaimParts, type Part } from "@/lib/parts";
 import { claimPath } from "@/lib/path";
 
 type Props = {
   claim: DuesInput;
-  group: Progress | null;
+  group: GroupView | null;
   step: NextStep;
   onEdit: () => void;
 };
@@ -33,7 +34,7 @@ export function Result({ claim, group, step, onEdit }: Props) {
             <button className="link" type="button" onClick={onEdit}>উত্তর বদলান</button>
           </div>
           <Amount paisa={section20.totalPaisa} />
-          {inGroup != null && inGroup !== section20.totalPaisa && (
+          {!group?.isDemo && inGroup != null && inGroup !== section20.totalPaisa && (
             <p className="note">
               দলে আপনার আগের হিসাবই আছে, {formatTaka(inGroup)}। বদলাতে হলে দলের পাতায় নিজের তথ্য মুছে আবার যোগ দিন। তখন দুজনকে আবার নিশ্চিত করতে হবে।
             </p>

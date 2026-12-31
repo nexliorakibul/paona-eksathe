@@ -13,6 +13,11 @@ const KINDS = ["open", "half", "done"] as const;
 const kindOf = (member: Member) => KINDS[Math.min(member.confirmations, CONFIRMATIONS_NEEDED)];
 const byConfirmations = (a: Member, b: Member) => b.confirmations - a.confirmations;
 
+/** One person can be in the list twice, entered by a co-worker and by herself. Both would count in the letter. */
+const isTwice = (member: Member, members: Member[]) => members.some(
+  (other) => other !== member && other.name === member.name && other.joinedYear === member.joinedYear,
+);
+
 const since = (member: Member) => `${toBanglaDigits(member.joinedYear)} সাল থেকে`;
 
 type StripProps = {
@@ -103,8 +108,9 @@ export function WaitingPeople({ members, self, canConfirm, onConfirm, onShare, o
   const canHelp = members.some((member) => isWaiting(member) && isForMe(member));
   // Under "do you know any of them?" the co-workers come first, otherwise the visitor's own entry.
   const ownLast = canHelp ? 1 : -1;
+  // Not by confirmations: the page refreshes itself, and nobody may move to where a finger is about to land.
   const waiting = members.filter(isWaiting).sort(
-    (a, b) => ownLast * (Number(a.isMine) - Number(b.isMine)) || Number(a.confirmedByMe) - Number(b.confirmedByMe) || byConfirmations(a, b),
+    (a, b) => ownLast * (Number(a.isMine) - Number(b.isMine)) || Number(a.confirmedByMe) - Number(b.confirmedByMe),
   );
   if (waiting.length === 0) return null;
 
@@ -139,7 +145,9 @@ export function WaitingPeople({ members, self, canConfirm, onConfirm, onShare, o
                         label="আমি চিনি"
                         ariaLabel={`আমি চিনি, ${member.name}`}
                         question={`${member.name}-কে নিজে চেনেন?`}
-                        detail="একসঙ্গে কাজ করে থাকলে তবেই নিশ্চিত করুন। নিশ্চিত করলে তা আর ফেরানো যায় না।"
+                        detail={`${isTwice(member, members)
+                          ? "এই নামে একই সালের আরেকটি তথ্য দলে আছে। একই মানুষ হলে শুধু একটি নিশ্চিত করুন।"
+                          : "একসঙ্গে কাজ করে থাকলে তবেই নিশ্চিত করুন।"} নিশ্চিত করলে তা আর ফেরানো যায় না।`}
                         action="হ্যাঁ, চিনি"
                         onConfirm={() => onConfirm(member)}
                       />
