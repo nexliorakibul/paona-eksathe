@@ -15,6 +15,8 @@ const contentPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The development badge would cover the first tab on a phone.
+  devIndicators: false,
   // Next.js would otherwise write AGENTS.md, a file with instructions for AI tools, into the repository.
   agentRules: false,
   experimental: { agentUpgrade: false },
