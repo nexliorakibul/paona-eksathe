@@ -42,3 +42,19 @@
 @media (min-width: 1200px) {
   .claim.is-try { grid-template-columns: 392px minmax(0, 1fr); }
 }
+
+/* ---------- One line on a phone, a whole section elsewhere ---------- */
+.fold > h2 > button { display: none; }
+
+@media (max-width: 599px) {
+  .sheet:has(.fold), .sheet:has(.fold) > * { gap: 0; }
+  .sheet:has(.fold) { padding-top: 14px; padding-bottom: 14px; }
+  .fold { border-bottom: 1px solid var(--line); }
+  .sheet-side .fold:last-child { border-bottom: 0; }
+  .fold-title { display: none; }
+  .fold > h2 > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .fold > h2 .icon { color: var(--ink-2); transition: transform 0.15s; }
+  .fold.is-open > h2 .icon { transform: rotate(180deg); }
+  .fold-body { padding-bottom: 20px; }
+  .fold:not(.is-open) > .fold-body { display: none; }
+}

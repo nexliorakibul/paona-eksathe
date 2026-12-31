@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Amount, LawLine, PartRows, Strip } from "@/components/claim";
+import { Fold } from "@/components/fold";
 import { DeleteIcon } from "@/components/icons";
 import { NearestLimit, OtherLimits } from "@/components/limits";
 import { NextStepUp } from "@/components/next-up";
@@ -49,12 +50,10 @@ export function MyClaim({ claim, group, step, onDelete, questions }: Props) {
       </div>
       <div className="sheet">
         <div className="sheet-main">
-          <section>
-            <h2>অন্য সময়সীমা</h2>
+          <Fold title="অন্য সময়সীমা">
             <OtherLimits closedOn={claim.closedOn} unpaidMonths={claim.unpaidMonths} />
-          </section>
-          <section>
-            <h2>যা ধরে হিসাব</h2>
+          </Fold>
+          <Fold title="যা ধরে হিসাব">
             <dl className="panel facts">
               {facts.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
             </dl>
@@ -63,7 +62,7 @@ export function MyClaim({ claim, group, step, onDelete, questions }: Props) {
               <button className="btn btn-plain" type="button" onClick={onDelete}><DeleteIcon /> এই ফোন থেকে মুছুন</button>
             </div>
             <p className="soft small">এখানে মুছলে শুধু এই ফোনের হিসাব মোছে। দলে তথ্য দিয়ে থাকলে তা মুছতে দলের পাতায় যান।</p>
-          </section>
+          </Fold>
         </div>
         <div className="sheet-side">{questions}</div>
       </div>

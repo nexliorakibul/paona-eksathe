@@ -1,4 +1,5 @@
 import { Home } from "@/app/home";
+import { Fold } from "@/components/fold";
 import { DownIcon } from "@/components/icons";
 
 const QUESTIONS = [
@@ -18,8 +19,7 @@ const QUESTIONS = [
 
 function Questions() {
   return (
-    <section>
-      <h2>যা জানতে চান</h2>
+    <Fold title="যা জানতে চান">
       <div className="rows">
         {QUESTIONS.map(({ ask, answer }, index) => (
           <details key={ask} open={index === 0}>
@@ -28,7 +28,7 @@ function Questions() {
           </details>
         ))}
       </div>
-    </section>
+    </Fold>
   );
 }
 

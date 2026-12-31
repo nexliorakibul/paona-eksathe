@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Amount, LawLine, PartRows, Strip } from "@/components/claim";
+import { Fold } from "@/components/fold";
 import { ChevronIcon, NextIcon, PeopleIcon } from "@/components/icons";
 import { LimitLengths } from "@/components/limits";
 import { MoneyInput, Stepper } from "@/components/number-fields";
@@ -116,8 +117,7 @@ export function FirstVisit({ group, groupStep, questions }: Props) {
       </section>
       <div className="sheet if-no-claim">
         <div className="sheet-main">
-          <section className="how">
-            <h2>চার ধাপে দাবি</h2>
+          <Fold title="চার ধাপে দাবি" className="how">
             <ol className="how-steps">
               {STEPS.map(({ title, text }, index) => (
                 <li key={title} className={index === 0 ? "is-now" : undefined}>
@@ -126,11 +126,10 @@ export function FirstVisit({ group, groupStep, questions }: Props) {
                 </li>
               ))}
             </ol>
-          </section>
-          <section>
-            <h2>কারখানা বন্ধের পর সময়সীমা</h2>
+          </Fold>
+          <Fold title="কারখানা বন্ধের পর সময়সীমা">
             <LimitLengths />
-          </section>
+          </Fold>
         </div>
         <div className="sheet-side">{questions}</div>
       </div>
